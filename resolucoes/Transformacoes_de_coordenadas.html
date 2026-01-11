@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transformações de coordenadas</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            background: rgb(72, 162, 241);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header, section {
+            text-align: center;
+            margin: 20px auto;
+        }
+        header h1 {
+            color: black;
+        }
+        section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 800px;
+            box-shadow: 5px 5px 10px rgb(50,50,50);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Transformações de coordenadas</h1>
+    </header>
+
+    <section>
+        <h2>Transoformações de coordenadas</h2>
+        <input type="button" value="Clique para gerar o gráfico do módulo do campo em z = 0" onclick="exercicioUm()">
+        <div id="tabelaDeDados"></div>
+    </section>
+
+<script>
+function exercicioUm(){
+    const calcularBz = (x, y, z) => {
+        const termo = (x, deslocX, y, deslocY) => {
+            const numerador = (x + deslocX) * (y + deslocY);
+            const denominador = z * Math.sqrt((x + deslocX) ** 2 + (y + deslocY) ** 2 + z ** 2);
+            return Math.atan(numerador / denominador);
+        };
+
+        return Math.sign(z) * m0SobreC * (
+            termo(x, largura, y, altura) -
+            termo(x, -largura, y, altura) -
+            termo(x, largura, y, -altura) +
+            termo(x, -largura, y, -altura)
+        );
+    };
+
+    const calcularBx = (x, y, z) => {
+        const termo = (x, deslocX, y, deslocY) => {
+            const numerador = y + deslocY + Math.sqrt((x + deslocX) ** 2 + (y + deslocY) ** 2 + z ** 2);
+            const denominador = y - deslocY + Math.sqrt((x + deslocX) ** 2 + (y - deslocY) ** 2 + z ** 2);
+            return numerador / denominador;
+        };
+
+        return Math.sign(z) * m0SobreC * Math.log(termo(x, largura, y, -altura) * termo(x, -largura, y, altura));
+    };
+
+    const calcularBy = (x, y, z) => {
+        const termo = (x, deslocX, y, deslocY) => {
+            const numerador = x + deslocX + Math.sqrt((x + deslocX) ** 2 + (y + deslocY) ** 2 + z ** 2);
+            const denominador = x - deslocX + Math.sqrt((x - deslocX) ** 2 + (y + deslocY) ** 2 + z ** 2);
+            return numerador / denominador;
+        };
+
+        return Math.sign(z) * m0SobreC * Math.log(termo(x, largura, y, altura) * termo(x, -largura, y, -altura));
+    };
+
+    const rotacionar = (vetor, eixo, angulo) => {
+        const [x, y, z] = vetor;
+        const cos = Math.cos(angulo);
+        const sin = Math.sin(angulo);
+
+        if (eixo === "x") return [x, cos * y - sin * z, sin * y + cos * z];
+        if (eixo === "y") return [cos * x + sin * z, y, -sin * x + cos * z];
+        return [cos * x - sin * y, sin * x + cos * y, z];
+    };
+
+    const transladar = (vetor, dx, dy, dz) => [vetor[0] + dx, vetor[1] + dy, vetor[2] + dz];
+    const altura = 2.54 / 2;
+    const largura = 3.81 / 2;
+    const raio = 0.5;
+    const m0SobreC = 1; 
+    const numeroImas = 6;
+    const anguloImas = (2 * Math.PI) / numeroImas;
+
+    const xMinimo = -(2 * largura + 2 * raio), xMaximo = 2 * largura + 2 * raio;
+    const yMinimo = -(2 * largura + 2 * raio), yMaximo = 2 * largura + 2 * raio;
+    const passos = 21;
+    const deltaX = (xMaximo - xMinimo) / passos;
+    const deltaY = (yMaximo - yMinimo) / passos;
+
+    let campoB = [], moduloB = [];
+    let minB = Infinity, maxB = -Infinity;
+
+    for (let i = 0; i <= passos; i++) {
+        campoB[i] = [];
+        moduloB[i] = [];
+        for (let j = 0; j <= passos; j++) {
+            const ponto = [xMinimo + i * deltaX, yMinimo + j * deltaY, 0];
+            let campo = [0, 0, 0];
+
+            for (let k = 0; k < numeroImas; k++) {
+                const pontoRotacionado = rotacionar(transladar(rotacionar(ponto, "z", -k * anguloImas), -(raio + largura), 0, 0), "x", Math.PI / 2);
+                const contribuicaoCampo = [
+                    calcularBx(...pontoRotacionado),
+                    calcularBy(...pontoRotacionado),
+                    calcularBz(...pontoRotacionado)
+                ];
+
+                const campoFinal = rotacionar(rotacionar(contribuicaoCampo, "x", -Math.PI / 2), "z", k * anguloImas);
+                campo = campo.map((valor, indice) => valor + campoFinal[indice]);
+            }
+
+            campoB[i][j] = campo;
+            const magnitude = Math.sqrt(campo[0] ** 2 + campo[1] ** 2 + campo[2] ** 2);
+            moduloB[i][j] = magnitude;
+            minB = Math.min(minB, magnitude);
+            maxB = Math.max(maxB, magnitude);
+        }
+    }
+    
+    var strMod = "<h2>Dados do módulo do campo em z = 0: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+
+    for (var i=0;i<moduloB.length;i++) {
+        strMod += "<tr style='height:25px'>";
+        for (var j=0;j<moduloB.length;j++) {
+            strMod += "<td>" + moduloB[i][j].toFixed(1) + "</td>";
+        }
+        strMod += "</tr>";
+    }
+    strMod += "</table>";
+    document.getElementById("tabelaDeDados").innerHTML = strMod;
+}
+</script>
+
+</body>
+
+</html>

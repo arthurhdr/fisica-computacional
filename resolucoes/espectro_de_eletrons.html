@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espectro de elétrons do Césio</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    list-container {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    list-container div {
+      margin-bottom: 10px;
+      display: flex;
+    }
+    list-container span {
+      display: inline-block;
+    }
+    body{
+        background: rgb(72, 162, 241);
+        font-family:sans-serif;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Espectro de elétrons do Césio</h1>
+</header>
+
+<body>
+    <section>
+        <h2>Espectro de elétrons do Césio</h2>
+        <input type="button" value="Clique para gerar os gráficos" onclick="exercicioUm()">
+        <div id="graficoUm"></div>
+        <div id="graficoDois"></div>
+        <div id="graficoTres"></div>
+        <div id="graficoQuatro"></div>
+    </section>
+
+<script>
+function exercicioUm(){
+    const amplitudes = [5.3, 1.0, 0.3];
+    const peaks = [3370, 3480, 3520];
+    const sigmas = [14, 10, 7];
+
+    const momentum = Array.from({ length: 4000 }, (_, i) => i);
+    const momentSpectrum = momentum.map(p => 
+        amplitudes.reduce((sum, A, j) => sum + A * Math.exp(-((p - peaks[j]) ** 2) / (2 * sigmas[j] ** 2)), 0) +
+        (p < 3150 ? 0.7 * Math.sin((2 * Math.PI / 6300) * p) ** 2 : 0)
+    );
+
+    const energy = Array.from({ length: 800 }, (_, i) => i);
+    const energySpectrum = energy.map(E => {
+        const p = -1630 + 200 * Math.sqrt(E);
+        return amplitudes.reduce((sum, A, j) => sum + A * Math.exp(-((p - peaks[j]) ** 2) / (2 * sigmas[j] ** 2)), 0) +
+               (E >= 62 && E < 570 ? 0.7 * Math.sin((2 * Math.PI / 6300) * p) ** 2 : 0);
+    });
+
+    const cumulativeEnergySpectrum = energySpectrum.reduce((acc, val) => {
+        acc.push((acc.at(-1) || 0) + val);
+        return acc;
+    }, []).map(value => value / energySpectrum.reduce((sum, val) => sum + val, 0));
+
+    const simulatedEnergy = Array.from({ length: 1e5 }, () => {
+        const randomValue = Math.random();
+        return cumulativeEnergySpectrum.findIndex((c, i) => randomValue < cumulativeEnergySpectrum[i + 1]);
+    });
+
+    Plotly.newPlot("graficoUm", [{ x: momentum, y: momentSpectrum }], {
+        xaxis: { title: "<i>B\u03c1</i> (G\u00b7cm)", range: [0, 4001] }
+    });
+
+    Plotly.newPlot("graficoDois", [{ x: energy, y: energySpectrum }], {
+        xaxis: { title: "<i>E</i> (keV)", range: [0, 800] }
+    });
+
+    Plotly.newPlot("graficoTres", [{ x: energy, y: cumulativeEnergySpectrum }], {
+        xaxis: { title: "<i>E</i> (keV)", range: [0, 800] },
+        yaxis: { title: "fda(<i>E</i>)", tickformat: "0.1f" }
+    });
+
+    Plotly.newPlot("graficoQuatro", [{
+        x: simulatedEnergy,
+        type: "histogram",
+        xbins: { start: 0, end: 800, size: 1 },
+        autobinx: false
+    }], {
+        xaxis: { title: "<i>E</i> (keV)", range: [0, 800] }
+    });
+}
+
+</script>
+
+</body>
+
+</html>

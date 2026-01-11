@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interpolação linear</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            background: rgb(72, 162, 241);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header, section {
+            text-align: center;
+            margin: 20px auto;
+        }
+        header h1 {
+            color: black;
+        }
+        section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 800px;
+            box-shadow: 5px 5px 10px rgb(50,50,50);
+        }
+    </style>
+</head>
+<body>
+    <h1>Interpolação linear</h1>
+    <section>
+        <h2>Exercício 1 </h2>
+
+<input type="button" value="Calcular" onclick="calcular1()"><br>
+<br>
+<div id="grafico1"></div>
+    </section><br>
+
+	<section>
+        <h2>Exercício 2 </h2>
+
+<input type="button" value="Calcular" onclick="calcular2()"><br>
+<br>
+<div id="txt2"></div>
+    </section><br>
+
+	<section>
+        <h2>Exercício 3 </h2>
+		<p>Número de divisões da circunferência:</p>
+		<input type="number" value="1000" id="N3"><br><br>
+
+<input type="button" value="Calcular" onclick="calcular3()"><br>
+<br>
+
+<div align="center" id="grafico3" style="margin-top: 2em; margin-bottom: 2em;"></div><br>
+<div id="grafico32"></div>
+    </section>
+
+
+<script>
+const calcular1 = () => {
+    const xOriginal = [0, Math.PI / 4, Math.PI / 2, 3 * Math.PI / 4, Math.PI, 5 * Math.PI / 4, 3 * Math.PI / 2, 7 * Math.PI / 4, 2 * Math.PI];
+    const fOriginal = [1.00, -0.68, 0.46, -0.31, 0.21, -0.14, 0.09, -0.06, 0.04];
+    const intervalo = Math.PI / 12;
+
+    const x = Array.from({ length: Math.ceil((60.1 - xOriginal[0]) / intervalo) }, (_, i) => xOriginal[0] + i * intervalo);
+
+    const f = fOriginal.flatMap((valorAtual, i) => {
+        if (i === fOriginal.length - 1) return valorAtual;
+        const inclinacao = (fOriginal[i + 1] - valorAtual) / (xOriginal[i + 1] - xOriginal[i]);
+        const valoresIntermediarios = Array.from(
+            { length: Math.ceil((xOriginal[i + 1] - xOriginal[i]) / intervalo) - 1 },
+            (_, j) => valorAtual + (j + 1) * intervalo * inclinacao
+        );
+        return [valorAtual, ...valoresIntermediarios];
+    });
+    
+    f.push(fOriginal[fOriginal.length - 1]);
+
+    const grafico = document.getElementById('grafico1');
+    const dados = [
+        { x, y: f, mode: 'markers', name: 'valores regenerados' },
+        { x: xOriginal, y: fOriginal, mode: 'lines', name: 'valores' },
+        { x: xOriginal, y: fOriginal, mode: 'markers', name: 'valores originais' }
+    ];
+
+    const layout = {
+        margin: { t: 25, b: 50 },
+        title: "Integral Trapézio",
+        xaxis: { title: '<i>x</i>', tickformat: '0.2f' },
+        yaxis: { title: '<i>y</i>', tickformat: '0.2f' }
+    };
+
+    Plotly.newPlot(grafico, dados, layout);
+};
+
+const calcular2 = () => {
+    const valores = [
+        [0, 0, 0, 0, 0],
+        [0, 200, 200, 400, 0],
+        [0, 100, 500, 300, 0],
+        [0, 400, 200, 200, 0],
+        [0, 0, 0, 0, 0]
+    ];
+
+    const valoresCentrais = valores.slice(0, -1).map((linha, j) =>
+        linha.slice(0, -1).map((_, i) =>
+            (valores[j][i] + valores[j][i + 1] + valores[j + 1][i] + valores[j + 1][i + 1]) / 4
+        )
+    );
+
+    const valoresHorizontais = valores.map(linha =>
+        linha.slice(0, -1).map((valor, i) => (valor + linha[i + 1]) / 2)
+    );
+
+    const valoresVerticais = valores[0].map((_, i) =>
+        valores.slice(0, -1).map((_, j) => (valores[j][i] + valores[j + 1][i]) / 2)
+    );
+
+    const ordem = Array.from({ length: 9 }, (_, i) =>
+        i % 2 === 0
+            ? valores[Math.floor(i / 2)].flatMap((valor, j) => [valor, valoresHorizontais[Math.floor(i / 2)][j]]).concat(valores[Math.floor(i / 2)][4])
+            : valoresVerticais[Math.floor(i / 2)].flatMap((valor, j) => [valor, valoresCentrais[Math.floor(i / 2)][j]]).concat(valoresVerticais[Math.floor(i / 2)][4])
+    ).flat();
+
+    const tabela = ordem.reduce((html, valor, index) => {
+        const col = index % 9;
+        return html + (col === 0 ? '<tr>' : '') + `<td>${valor}</td>` + (col === 8 ? '</tr>' : '');
+    }, "");
+
+    document.getElementById("txt2").innerHTML = `<h2>Dados de Ex:</h2><table border=0 cellspacing=10 align=center width=50%>${tabela}</table>`;
+};
+
+const calcular3 = () => {
+    const entradas = [2, 4, 6, 8, 10];
+    const resultados = entradas.map(entrada => entrada * entrada);
+
+    const grafico = document.getElementById('grafico3');
+    const dados = [
+        { x: entradas, y: resultados, mode: 'lines+markers', name: 'f(x) = x²' }
+    ];
+
+    const layout = {
+        margin: { t: 25, b: 50 },
+        title: "Função Quadrática",
+        xaxis: { title: '<i>x</i>', tickformat: '0.2f' },
+        yaxis: { title: '<i>f(x)</i>', tickformat: '0.2f' }
+    };
+
+    Plotly.newPlot(grafico, dados, layout);
+};
+
+    </script>
+    
+</body><br>
+
+<footer>FSC5705 - Física Computacional</footer>
+
+
+</html>

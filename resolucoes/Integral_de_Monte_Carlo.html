@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrais de Monte-Carlo</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            background: rgb(72, 162, 241);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header, section {
+            text-align: center;
+            margin: 20px auto;
+        }
+        header h1 {
+            color: black;
+        }
+        section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 800px;
+            box-shadow: 5px 5px 10px rgb(50,50,50);
+        }
+    </style>
+</head>
+<body>
+    <h1>Integrais de Monte-Carlo</h1>
+<section>
+    <h2>Exercício 1 </h2>
+    <p>Escolha o número de iterações:</p>
+<input type="number" id="N"><br><br>
+    <input type="button" value="Calcular" onclick="calcularUm()"><br>
+    <br>
+    <div id="graficoUm"></div><br>
+    <div id="textoUm"></div>
+    
+</section><br>
+<section>
+    <h2>Exercício 2 </h2>
+    <p>Escolha o número de iterações:</p>
+<input type="number" id="N2"><br><br>
+    <input type="button" value="Calcular" onclick="calcularDois()"><br>
+    <br>
+    <div id="graficoDois"></div><br>
+    <div id="textoDois"></div>
+    
+</section><br>
+<section>
+<h2>Exercício 3 </h2>
+<p>Escolha o número de iterações:</p>
+<input type="number"  id="N3"><br><br>
+    <input type="button" value="Calcular" onclick="calcularTres()"><br>
+    <br>
+    <div id="grafico3"></div><br>
+    <div id="textoTres"></div>
+    
+</section><br>
+<section>
+<h2>Exercício 4 </h2>
+<p>Escolha o número de iterações:</p>
+<input type="number"  id="N4"><br><br>
+    <input type="button" value="Calcular" onclick="calcularQuatro()"><br>
+    <br>
+    <div id="graficoQuatro"></div><br>
+    <div id="textoQuatro"></div>
+    
+</section><br>
+  
+<script>
+function sinal() {
+    return Math.random() < 0.5 ? -1 : 1;
+}
+
+function gerarPontosAleatorios(N, dimensao) {
+    return Array.from({ length: N }, () => 
+        Array.from({ length: dimensao }, () => Math.random() * sinal())
+    );
+}
+
+function calcularUm() {
+    const N = +document.getElementById('N').value;
+    const pontos = gerarPontosAleatorios(N, 2);
+
+    const dentro = pontos.filter(([x, y]) => x ** 2 + y ** 2 <= 1);
+
+    const integral = (4 * dentro.length) / N;
+    document.getElementById('textoUm').innerText = `Valor da Integral = ${integral.toFixed(5)}`;
+
+    Plotly.newPlot('graficoUm', [
+        { x: pontos.map(p => p[0]), y: pontos.map(p => p[1]), mode: 'markers', name: 'Todos os Pontos' },
+        { x: dentro.map(p => p[0]), y: dentro.map(p => p[1]), mode: 'markers', name: 'Dentro do Círculo' }
+    ], {
+        title: 'Integral Monte Carlo',
+        xaxis: { title: 'x', tickformat: '.2f' },
+        yaxis: { title: 'y', tickformat: '.2f' }
+    });
+}
+
+function calcularDois() {
+    const N = +document.getElementById('N2').value;
+    const pontos = gerarPontosAleatorios(N, 2).map(([x, y]) => [4 * Math.PI * Math.random(), y]);
+
+    const dentro = pontos.filter(([x, y]) => {
+        const funcao = Math.sin(x) / x;
+        return (x >= 0 && x <= Math.PI && y >= 0 && y <= funcao) || (x > Math.PI && x <= 2 * Math.PI && y <= 0 && y >= funcao);
+    });
+
+    const integral = (2 * 4 * Math.PI * dentro.length) / N;
+    document.getElementById('textoDois').innerText = `Valor da Integral = ${integral.toFixed(5)}`;
+
+    Plotly.newPlot('graficoDois', [
+        { x: pontos.map(p => p[0]), y: pontos.map(p => p[1]), mode: 'markers', name: 'Todos os Pontos' },
+        { x: dentro.map(p => p[0]), y: dentro.map(p => p[1]), mode: 'markers', name: 'Dentro da Função' }
+    ], {
+        title: 'Integral Monte Carlo',
+        xaxis: { title: 'x', tickformat: '.2f' },
+        yaxis: { title: 'y', tickformat: '.2f' }
+    });
+}
+
+function calcularTres() {
+    const N = +document.getElementById('N3').value;
+    const pontos = gerarPontosAleatorios(N, 3);
+
+    const dentro = pontos.filter(([x, y, z]) => z >= 0 && z <= Math.cos((Math.PI / 2) * x) * Math.cos((Math.PI / 2) * y));
+
+    const integral = (8 * dentro.length) / N;
+    document.getElementById('textoTres').innerText = `Valor da Integral = ${integral.toFixed(5)}`;
+
+    Plotly.newPlot('grafico3', [
+        { x: pontos.map(p => p[0]), y: pontos.map(p => p[1]), z: pontos.map(p => p[2]), mode: 'markers', type: 'scatter3d', marker: { size: 2, color: 'black' }, name: 'Todos os Pontos' },
+        { x: dentro.map(p => p[0]), y: dentro.map(p => p[1]), z: dentro.map(p => p[2]), mode: 'markers', type: 'scatter3d', marker: { size: 2, color: 'red' }, name: 'Dentro da Região' }
+    ], {
+        title: 'Integral Monte Carlo',
+        width: 600,
+        height: 600
+    });
+}
+
+function interpolar(x, y, eixoX, eixoY, matrizZ) {
+    const getIndice = (valor, eixo) => eixo.findIndex((_, i) => valor >= eixo[i] && valor < eixo[i + 1]);
+
+    const i = getIndice(x, eixoX);
+    const j = getIndice(y, eixoY);
+
+    if (i === -1 || j === -1) return 0;
+
+    const x0 = eixoX[i], x1 = eixoX[i + 1];
+    const y0 = eixoY[j], y1 = eixoY[j + 1];
+
+    const z00 = matrizZ[j][i], z01 = matrizZ[j + 1][i];
+    const z10 = matrizZ[j][i + 1], z11 = matrizZ[j + 1][i + 1];
+
+    const px = (x - x0) / (x1 - x0);
+    const py = (y - y0) / (y1 - y0);
+
+    return (1 - px) * (1 - py) * z00 + px * (1 - py) * z10 + (1 - px) * py * z01 + px * py * z11;
+}
+
+function calcularQuatro() {
+    const eixoX = [-1.0, -0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+    const eixoY = [-1.0, -0.8, -0.6, -0.4, -0.2, 0.0, 0.2, 0.4, 0.6, 0.8, 1.0];
+    const matrizZ = [
+        [0.06, 0.35, 0.10, 0.40, 0.30, 0.29, 0.04, 0.16, 0.28, 0.37, 0.02],
+        [0.03, 0.42, 0.58, 0.47, 0.56, 0.51, 0.66, 0.54, 0.20, 0.43, 0.36],
+        [0.33, 0.34, 0.35, 0.68, 0.80, 0.91, 0.77, 0.54, 0.62, 0.45, 0.08],
+        [0.19, 0.26, 0.61, 0.68, 1.12, 1.13, 1.00, 0.89, 0.70, 0.26, 0.09],
+        [0.25, 0.43, 0.70, 1.14, 1.19, 1.16, 1.08, 0.94, 0.63, 0.39, 0.11],
+        [0.27, 0.59, 0.95, 0.93, 1.34, 1.37, 1.00, 0.87, 0.70, 0.51, 0.05],
+        [0.15, 0.44, 0.87, 0.93, 1.02, 1.02, 1.21, 0.90, 0.75, 0.38, 0.35],
+        [0.28, 0.30, 0.76, 0.92, 0.97, 1.00, 1.08, 0.89, 0.72, 0.43, 0.25],
+        [0.22, 0.43, 0.72, 0.82, 0.90, 0.89, 0.87, 0.77, 0.60, 0.50, 0.11],
+        [0.17, 0.19, 0.39, 0.55, 0.66, 0.71, 0.70, 0.62, 0.41, 0.30, 0.07],
+        [0.02, 0.09, 0.21, 0.27, 0.38, 0.41, 0.37, 0.29, 0.19, 0.10, 0.03]
+    ];
+
+    const N = +document.getElementById('N4').value;
+    const pontos = gerarPontosAleatorios(N, 2);
+
+    const dentro = pontos.filter(([x, y]) => Math.random() <= interpolar(x, y, eixoX, eixoY, matrizZ));
+
+    const integral = (4 * dentro.length) / N;
+    document.getElementById('textoQuatro').innerText = `Valor da Integral = ${integral.toFixed(5)}`;
+
+    Plotly.newPlot('graficoQuatro', [
+        { x: pontos.map(p => p[0]), y: pontos.map(p => p[1]), mode: 'markers', name: 'Todos os Pontos' },
+        { x: dentro.map(p => p[0]), y: dentro.map(p => p[1]), mode: 'markers', name: 'Dentro da Região' }
+    ], {
+        title: 'Integral Monte Carlo',
+        xaxis: { title: 'x', tickformat: '.2f' },
+        yaxis: { title: 'y', tickformat: '.2f' }
+    });
+}
+
+     </script>
+
+
+    </body><br>
+    </html>

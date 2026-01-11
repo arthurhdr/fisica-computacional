@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integração de EDO's por Runge-Kutta</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    list-container {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    list-container div {
+      margin-bottom: 10px;
+      display: flex;
+    }
+    list-container span {
+      display: inline-block;
+    }
+    body{
+        background: rgb(72, 162, 241);
+        font-family:sans-serif;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Integração de EDO's por Runge-Kutta</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Exercício 1</h2>
+    <input type="button" value="Clique para gerar os gráficos" onclick="exercicioUm()">
+    <div id="graficoUmUm"></div>
+    <div id="graficoUmDois"></div>
+</section>
+<br>
+<section>
+    <h2>Exercício 2</h2>
+    <input type="button" value="Clique para gerar os gráficos" onclick="exercicioDois()">
+    <div id="graficoDoisUm"></div>
+    <div id="graficoDoisDois"></div>
+    <div id="graficoDoisTres"></div>
+</section>
+
+<script>
+function exercicioUm(){
+    const N1Eu = [100];
+    const N2Eu = [0];
+    const N1Ex = [100];
+    const N2Ex = [0];
+    const N1Rk = [100];
+    const N2Rk = [0];
+    const percentualN2Rk = [0];
+    const percentualN1Rk = [0];
+    const percentualN1Eu = [0];
+    const percentualN2Eu = [0];
+    let lambdaUm = 2;
+    let lambdaDois = 1;
+    let tempo = [0];
+    let deltaTempo = 0.01;
+
+    for(let i = 1; i < 10000; i++){
+        N1Ex.push(100*Math.E**(-lambdaUm*tempo[i-1]));
+        N2Ex.push(-200*(Math.E**(-2*tempo[i-1])-Math.E**(-tempo[i-1])));
+
+        N1Eu.push(N1Eu[i-1]+deltaTempo*(-1)*lambdaUm*N1Eu[i-1]);
+        N2Eu.push(N2Eu[i-1]+deltaTempo*(-lambdaDois*N2Eu[i-1]+lambdaUm*N1Eu[i-1]));
+
+        let dt = deltaTempo;
+        
+        let k11 = -dt*lambdaUm*N1Rk[i-1];
+        let k21 = -dt*lambdaUm*(N1Rk[i-1] + 0.5*k11);
+        let k31 = -dt*lambdaUm*(N1Rk[i-1] + 0.5*k21);
+        let k41 = -dt*lambdaUm*(N1Rk[i-1] + k31);
+        N1Rk.push(N1Rk[i-1] + (1/6)*k11 + (1/3)*k21+(1/3)*k31+(1/6)*k41);
+
+        let k12 = dt*(lambdaUm*N1Rk[i-1]-lambdaDois*N2Rk[i-1]);
+        let k22 = dt*(lambdaUm*(N1Rk[i-1]+0.5*k12)-lambdaDois*(N2Rk[i-1]+0.5*k12));
+        let k32 = dt*(lambdaUm*(N1Rk[i-1]+0.5*k22)-lambdaDois*(N2Rk[i-1]+0.5*k22));
+        let k42 = dt*(lambdaUm*(N1Rk[i-1]+k32)-lambdaDois*(N2Rk[i-1]+k32));
+        N2Rk.push(N2Rk[i-1] + (1/6)*k12 + (1/3)*k22+(1/3)*k32+(1/6)*k42);
+
+        percentualN1Eu.push(((N1Ex[i]-N1Eu[i])/N1Ex[i])*100);
+        percentualN2Eu.push(((N2Ex[i]-N2Eu[i])/N2Ex[i])*100);
+        percentualN1Rk.push(((N1Ex[i]-N1Rk[i])/N1Ex[i])*100);
+        percentualN2Rk.push(((N2Ex[i]-N2Rk[i])/N2Ex[i])*100);
+
+        tempo.push(tempo[i-1]+deltaTempo);
+    }
+
+    console.log(N1Rk)
+      
+    var firstTrace = {
+        x: tempo,
+        y: N1Ex,
+        name: 'N<sub>1ex</sub>'
+    }
+
+    var secondTrace = {
+        x: tempo,
+        y: N2Ex,
+        name: 'N<sub>2ex</sub>'
+    }
+
+    var thirdTrace = {
+        x: tempo,
+        y: N1Eu,
+        name: 'N<sub>1eu</sub>'
+    }
+
+    var fourthTrace = {
+        x: tempo,
+        y: N2Eu,
+        name: 'N<sub>2eu</sub>'
+    }
+
+    var fifthTrace = {
+        x: tempo,
+        y: N1Rk,
+        name: 'N<sub>1rk</sub>'
+    }
+
+    var sixthTrace = {
+        x: tempo,
+        y: N2Rk,
+        name: 'N<sub>2rk</sub>'
+    }
+
+    var seventhTrace = {
+        x: tempo,
+        y: percentualN1Eu,
+        name: 'N<sub>1Eu</sub>'
+    }
+
+    var eighthTrace = {
+        x: tempo,
+        y: percentualN2Eu,
+        name: 'N<sub>2Eu</sub>'
+    }
+
+    var ninethTrace = {
+        x: tempo,
+        y: percentualN1Rk,
+        name: 'N<sub>1Rk</sub>'
+    }
+    
+    var tenthTrace = {
+        x: tempo,
+        y: percentualN2Rk,
+        name: 'N<sub>2Rk</sub>'
+    }
+
+    var layout = {
+        xaxis: {title: {text: 't (u.a)'}, range: [0, 2]},
+        yaxis: {title: {text: 'N<sub>1</sub>, N<sub>2</sub>'}, range: [0, 100]}
+    };
+
+    var layoutDois = {
+        xaxis: {title: {text: 't (u.a.)'}, range: [0, 2]},
+        yaxis: {title: {text: 'diferenças (%)'}, range: [0, -4]}
+    };
+
+    data = [firstTrace, secondTrace, thirdTrace, fourthTrace, fifthTrace, sixthTrace];
+
+    dataDois = [seventhTrace, eighthTrace, ninethTrace, tenthTrace];
+
+    Plotly.newPlot('graficoUmUm', data, layout);
+
+    Plotly.newPlot('graficoUmDois', dataDois, layoutDois);
+}
+
+function rungeKutta(tempo,r,v) {
+    const posicaoInicial = []; 
+    const velocidadeInicial = [];
+    for (let i=0;i<r.length;i++) {
+        posicaoInicial[i] = r[i];
+        velocidadeInicial[i] = v[i];
+    }
+    let posicaoInicialIndividual = derivadaPosicao(tempo,r,v);
+    let velocidadeInicialIndividual = derivadaVelocidade(tempo,r,v);
+
+    const posicaoUm = [];
+    const velocidadeUm = [];
+
+    for (let i=0;i<r.length;i++) {
+        posicaoUm[i] = r[i] + 0.5*0.06*posicaoInicialIndividual[i];
+        velocidadeUm[i] = v[i] + 0.5*0.06*velocidadeInicialIndividual[i];
+    }
+
+    let kposicaoUm = derivadaPosicao(tempo,posicaoUm,velocidadeUm);
+    let kvelocidadeUm = derivadaVelocidade(tempo,posicaoUm,velocidadeUm);
+
+    const posicaoDois = []; 
+    const velocidadeDois = [];
+
+    for (let i=0;i<r.length;i++) {
+        posicaoDois[i] = r[i] + 0.5*0.06*kposicaoUm[i];
+        velocidadeDois[i] = v[i] + 0.5*0.06*kvelocidadeUm[i];
+    }
+
+    let kposicaoDois = derivadaPosicao(tempo,posicaoDois,velocidadeDois);
+    let kvelocidadeDois = derivadaVelocidade(tempo,posicaoDois,velocidadeDois);
+
+    const posicaoTres = [];
+    const velocidadeTres = [];
+
+    for (let i=0;i<r.length;i++) {
+        posicaoTres[i] = r[i] + 0.06*kposicaoDois[i];
+        velocidadeTres[i] = v[i] + 0.06*kvelocidadeDois[i];
+    }
+
+    let kposicaoTres = derivadaPosicao(tempo,posicaoTres,velocidadeTres);
+    let kvelocidadeTres = derivadaVelocidade(tempo,posicaoTres,velocidadeTres);
+
+    let posicaoRungeKutta = [];
+    let velocidadeRungeKutta = [];
+
+    for (let i=0;i<r.length;i++) {
+        posicaoRungeKutta[i] = r[i]+0.06/6*(posicaoInicialIndividual[i]+2*(kposicaoUm[i]+kposicaoDois[i])+kposicaoTres[i]);
+        velocidadeRungeKutta[i] = v[i]+0.06/6*(velocidadeInicialIndividual[i]+2*(kvelocidadeUm[i]+kvelocidadeDois[i])+kvelocidadeTres[i]);
+    }
+
+    return [posicaoRungeKutta, velocidadeRungeKutta]; 
+}
+
+function valorExato(t,r,v) {
+    let posicaoExato = [Math.sin(t),Math.cos(t),0];
+    let velocidadeExato = [Math.cos(t),-Math.sin(t),0];
+    return [posicaoExato, velocidadeExato];
+}
+
+function valorEuler(t,r,v) {
+    const aceleracao = derivadaVelocidade(t,r,v);
+    const posicaoEuler = [];
+    const velocidadeEuler = [];
+    for (let i=0;i<r.length;i++) {
+        posicaoEuler[i] = r[i]+0.06*v[i];
+        velocidadeEuler[i] = v[i]+0.06*aceleracao[i];
+    }
+    return [posicaoEuler, velocidadeEuler];
+}
+
+function derivadaVelocidade(tempo, posicao, velocidade) {
+    let aceleracaoEmX = velocidade[1];
+    let aceleracaoEmY = -velocidade[0];
+    let aceleracaoEmZ = 0;
+    return [aceleracaoEmX, aceleracaoEmY, aceleracaoEmZ];
+}
+
+function derivadaPosicao(tempo, distancia, velocidade) {
+    return velocidade;
+}
+
+function exercicioDois(){
+    let deltaTempo = 0.06
+    const tempo = [0];
+    const posicaoExata = [[0,1,0]];
+    const velocidadeExata = [[1,0,0]];
+    const posicaoEuler = [[0,1,0]];
+    const velocidadeEuler = [[1,0,0]];
+    const posicaoRungeKutta = [[0,1,0]];
+    const velocidadeRungeKutta = [[1,0,0]];
+
+    for (let i=0; i < 1000; i++){
+        const exato = valorExato(tempo[i],posicaoExata[i],velocidadeExata[i]);
+        posicaoExata.push(exato[0]);
+        velocidadeExata.push(exato[1]);
+
+        const euler = valorEuler(tempo[i],posicaoEuler[i],velocidadeEuler[i]);
+        posicaoEuler.push(euler[0]);
+        velocidadeEuler.push(euler[1]);
+
+        const rungeKuttaTemp = rungeKutta(tempo[i],posicaoRungeKutta[i],velocidadeRungeKutta[i]);
+        posicaoRungeKutta.push(rungeKuttaTemp[0]);
+        velocidadeRungeKutta.push(rungeKuttaTemp[1]);
+
+        tempo.push(tempo[i]+deltaTempo);
+    }
+
+    const xExato = [];
+    const yExato = [];
+    const xEuler = [];
+    const yEuler = [];
+    const xRungeKutta = [];
+    const yRungeKutta = [];
+    const vxExato = [];
+    const vyExato = [];
+    const vxEuler = [];
+    const vyEuler = [];
+    const vxRungeKutta = [];
+    const vyRungeKutta = [];
+    const velocidadeMediaExata = [];
+    const velocidadeMediaEuler = [];
+    const velocidadeMediaRungeKutta = []; 
+    const diferencaPercentual = [];
+
+    for (let i=0; i<tempo.length; i++){
+        xExato.push(posicaoExata[i][0]);
+        yExato.push(posicaoExata[i][1]);
+        xEuler.push(posicaoEuler[i][0]);
+        yEuler.push(posicaoEuler[i][1]);
+        xRungeKutta.push(posicaoRungeKutta[i][0]);
+        yRungeKutta.push(posicaoRungeKutta[i][1]);
+        vxExato.push(velocidadeExata[i][0]);
+        vyExato.push(velocidadeExata[i][1]);
+        vxEuler.push(velocidadeEuler[i][0]);
+        vyEuler.push(velocidadeEuler[i][1]);
+        vxRungeKutta.push(velocidadeRungeKutta[i][0]);
+        vyRungeKutta.push(velocidadeRungeKutta[i][1]);
+        velocidadeMediaExata.push(Math.sqrt(velocidadeExata[i][0]**2+velocidadeExata[i][1]**2))
+        velocidadeMediaEuler.push(Math.sqrt(velocidadeEuler[i][0]**2+velocidadeEuler[i][1]**2))
+        velocidadeMediaRungeKutta.push(Math.sqrt(velocidadeRungeKutta[i][0]**2+velocidadeRungeKutta[i][1]**2))
+        let velocidadeUm = Math.sqrt(velocidadeRungeKutta[i][0]**2+velocidadeRungeKutta[i][1]**2);
+        let velocidadeDois = Math.sqrt(velocidadeExata[i][0]**2+velocidadeExata[i][1]**2);
+        diferencaPercentual.push((Math.sqrt(velocidadeRungeKutta[i][0]**2+velocidadeRungeKutta[i][1]**2)-Math.sqrt(velocidadeExata[i][0]**2+velocidadeExata[i][1]**2))/Math.sqrt(velocidadeExata[i][0]**2+velocidadeExata[i][1]**2)*100);
+    }
+
+    var dataUm = [ 
+        { x: tempo, y: xExato, mode: "lines", name: "ex" },
+        { x: tempo, y: xEuler, mode: "lines", name: "eu" },
+        { x: tempo, y: xRungeKutta, mode: "lines", name: "rk" },
+    ];
+
+    var layoutUm = {
+        xaxis: { title: "<i>t</i> (s)" },
+        yaxis: { title: "<i>x</i> (m)"}
+    };
+
+    Plotly.newPlot("graficoDoisUm",dataUm,layoutUm);
+
+    var dataDois = [ 
+        { x: tempo, y: yExato, mode: "lines", name: "ex" },
+        { x: tempo, y: yEuler, mode: "lines", name: "eu" },
+        { x: tempo, y: yRungeKutta, mode: "lines", name: "rk" },
+    ];
+
+    var layoutDois = {
+        xaxis: { title: "<i>t</i> (s)"},
+        yaxis: { title: "<i>y</i> (m)"}
+    };
+
+    Plotly.newPlot("graficoDoisDois",dataDois,layoutDois);
+
+    var dataTres = [ 
+        {x: tempo, 
+        y: diferencaPercentual, 
+        mode: "lines", 
+        name: "ex" },
+    ];
+    
+    var layoutTres = {
+        xaxis: { title: "<i>t</i> (s)" },
+        yaxis: { title: "(|<i>v<sub>rk</sub></i>|-|<i>v<sub>ex</sub></i>|)/|<i>v<sub>ex</sub></i>| x 100 (%)" }
+    };
+
+    Plotly.newPlot("graficoDoisTres",dataTres,layoutTres);
+
+}
+</script> 
+    
+</body>
+
+</html>

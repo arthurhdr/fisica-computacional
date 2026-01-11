@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Análise de Dados meteorológicos 2</title>
+	<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+	body{
+	background: rgb(255, 0, 0);
+	font-family:Arial;
+	
+
+}
+	header{
+		color:black;
+		text-align: center;
+		}
+	section{
+		background: white;
+		border-radius:20px;
+		padding:15px;
+		width:500px;
+		margin:auto;
+				box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+	
+	footer{
+		text-align: center;
+		font-style:italic;
+		}
+
+</style>
+
+	
+<header>
+<h1>ANálise de dados meteorológicos 2</h1>
+</header>
+
+<body>
+
+<section>
+	<br>
+	<input type="file" id="file-selector" accept=".csv">
+	<textarea id="fileContent" style="width: 100%; height: 5em;"></textarea>
+	<div  id="radiacaoGlobal"></div>
+	<div  id="radiacaoGlobalDias"></div>
+	<div id="radiacaoGlobalSemanas"></div>
+	<div id="radiacaoGlobalMeses"></div>
+	<div  id="temperaturaDoAr"></div>
+	</div>
+</section>
+
+<script>
+
+let lines = []	//importante: vai usar em processData()
+
+
+const fileSelector = document.getElementById('file-selector');
+fileSelector.addEventListener('change', readFile);
+
+function readFile(event) {
+
+	const reader = new FileReader();
+	const file = event.target.files[0];
+	
+	// a codificação dos arquivos do inmet é "windows-1252" (ANSI)
+
+	reader.readAsText(file,"windows-1252");
+	console.log(reader, 'oi 1')
+
+	// função que é executada depois que o arquivo é carregado.
+	// lembrar que na Internet isso pode demorar, por isso tem um 
+	// esquema "assíncrono" (a função só é executada depois do arquivo carregado)
+
+	reader.addEventListener('load', (event) => {
+
+		// conteúdo "bruto" do arquivo
+
+		const result = event.target.result;
+		document.getElementById("fileContent").value = result;
+		processData(result);
+		console.log("oi 2 este é o result",result)
+
+		//result é o nosso texto "refinado"
+	});
+}
+
+function processData(fileData) {
+
+	// analisa o result (verificar linha 125)
+
+
+	// coloca cada linha em um elemento de uma matriz
+	// quando carregada, a página carrega os dados de Florianópolis no arquivo .js
+	// quando o usuário seleciona o arquivo, os dados são os do arquivo selecionado
+
+	
+
+	if (fileData) {
+		lines = fileData.toString().split("\n");
+		console.log(lines, "oi 4")
+	}
+	else {
+		document.getElementById("fileContent").value = lines.join("\n")
+		console.log("oi 5")
+		//Isso é enutiu
+	}
+	console.log('oi 3. Essas são as "lines"', lines)
+	// outra matriz para ficar somente com os dados, sem o cabeçalho
+
+	let regs = [];
+
+	// coloca em regs somente as linhas que começam com um número inteiro (tipo 2022)
+
+	for (let i=0; i<lines.length; i++) {
+		let flds = lines[i].split(";");
+		console.log('Elemento flds[0] = ', flds[0])
+		if (parseInt(flds[0].split("/")[0])>0) regs.push(flds);
+	}
+	console.log(regs)
+
+	// descobre em que linha estão os nomes das variáveis 
+	// (é uma linha que começa com a palavra "Data")
+
+	let i = 0;
+	let tkn;
+	let varNames;
+	do {
+		tkn = lines[i].split(";")[0];
+		i++;
+	}
+	while (tkn!="Data");
+	varNames = lines[i-1].split(";");
+	console.log(varNames)
+
+	let layout = {
+		width: 500, height: 400, 
+		margin: { t: 60, b: 60, l: 60, r: 40 },
+		title: { text: ""}, 
+		xaxis: { title: { text: ""}}, 
+		yaxis: { title: {text: ""}} 
+	};
+
+		// índice da coluna com "Radiação"
+
+		let ird;
+		let varName = "RADIACAO"
+		i = 0;
+	do {
+			tkn = varNames[i].split(" ")[0] 
+			i++;
+	} while (tkn!=varName);
+		ird = i-1;
+		let radiacaoGlobal = [];
+	for (let i=0; i<regs.length; i++) radiacaoGlobal.push(parseFloat(0+regs[i][ird].replace(",",".")));
+	
+	//radiação em kWh por dia
+	
+	let radiacaoGlobalDias = []
+	var soma=0
+	for (let i=0; i<radiacaoGlobal.length; i+=24){
+		soma=0
+		for (j=i; j<i+24; j++){
+			soma+=(radiacaoGlobal[j])
+			
+		}
+		
+		soma=soma/1000
+
+		radiacaoGlobalDias.push(soma)
+	}
+
+	//radiação em kWh por semana
+	
+	let radiacaoGlobalSemanas = []
+	var soma=0
+	for (let i=0; i<radiacaoGlobalDias.length; i+=7){
+		soma=0
+		for (j=i; j<i+7; j++){
+			soma+=(radiacaoGlobalDias[j])
+			
+		}
+		
+		
+
+		radiacaoGlobalSemanas.push(soma)
+	}
+
+	//radiação em kWh por mês
+
+		let diasdomes=[31,28,31,30,31,30,31,31,30,31,30,31]
+		let diasdomesbis=[31,29,31,30,31,30,31,31,30,31,30,31]
+
+
+	
+	let radiacaoGlobalMeses = []
+	var soma=0
+	var contador=0
+	if (radiacaoGlobalDias.length==365){
+		for (let i=0; i<12; i++){
+			soma=0
+			
+			for(let j=contador; j<contador+diasdomes[i]; j++){
+				soma += radiacaoGlobalDias[j]
+				}
+			radiacaoGlobalMeses.push(soma)
+			contador+=diasdomes[i]
+		}
+		console.log(contador)
+	}
+
+	if (radiacaoGlobalDias.length==366){
+		for (let i=0; i<12; i++){
+			soma=0
+			for(let j=contador; j<contador+diasdomesbis[i]; j++){
+				soma += radiacaoGlobalDias[j]
+				}
+				radiacaoGlobalMeses.push(soma)
+				contador+=diasdomesbis[i]
+		}
+
+	}
+
+	//Temperaturas máximas e mínimas do dia
+	let itmax;
+		varName = "TEMPERATURA MÁXIMA NA HORA ANT. (AUT) (°C)"
+		i = 0;
+	do {
+			tkn = varNames[i] 
+			i++;
+	} while (tkn!=varName);
+		itmax = i-1;
+		let temperaturaMaxima = [];
+	for (let i=0; i<regs.length; i++) temperaturaMaxima.push(parseFloat(regs[i][itmax].replace(",",".")));
+
+	let itmin;
+		varName = "TEMPERATURA MÍNIMA NA HORA ANT. (AUT) (°C)"
+		i = 0;
+	do {
+			tkn = varNames[i] 
+			i++;
+	} while (tkn!=varName);
+		itmin = i-1;
+		let temperaturaMinima = [];
+	for (let i=0; i<regs.length; i++) temperaturaMinima.push(parseFloat(regs[i][itmin].replace(",",".")));
+
+
+
+	let temperaturaMaximaDias = []
+	var soma=0
+	for (let i=0; i<temperaturaMaxima.length; i+=24){
+		soma=0
+		for (j=i; j<i+24; j++){
+			if (temperaturaMaxima[j]>soma){
+				soma=(temperaturaMaxima[j])
+			}
+		}
+		
+		
+
+		temperaturaMaximaDias.push(soma)
+	}
+
+	let temperaturaMinimaDias = []
+	var soma=800
+	for (let i=0; i<temperaturaMinima.length; i+=24){
+		soma=800
+		for (j=i; j<i+24; j++){
+			if (temperaturaMinima[j]<soma){
+				soma=(temperaturaMinima[j])
+			}
+		}
+		
+		
+
+		temperaturaMinimaDias.push(soma)
+	}
+
+	let temperaturaDeltaDias = []
+	for (let i=0; i<temperaturaMaxima.length; i++){
+		temperaturaDeltaDias.push(temperaturaMaximaDias[i]-temperaturaMinimaDias[i])
+	}
+	console.log("tempmax",temperaturaMaximaDias)
+	console.log("tempmindias",temperaturaMinimaDias)
+	console.log("tempdel",temperaturaDeltaDias)
+
+	let dias = []
+	
+	for (let j=0; j<365; j++){dias.push(j+1)}
+
+	let semanas = []
+	
+	for (let j=0; j<52; j++){semanas.push(j+1)}
+
+	let meses = []
+	
+	for (let j=0; j<12; j++){meses.push(j)}
+	
+
+		layout.title.text = "Incidência de radiação na superfície";
+		layout.xaxis.title.text = "dias x horas do ano (365 x 24 = 8760 canais)";
+		layout.yaxis.title.text = "Radiação";
+		Plotly.newPlot("radiacaoGlobal",
+			[{ y: radiacaoGlobal, type: "bar" },],
+			layout);
+
+
+		layout.title.text = "Incidência de radiação na superfície";
+		layout.xaxis.title.text = "Dias";
+		layout.yaxis.title.text = "Radiação kWh/m<sup>2<sup>";
+		Plotly.newPlot("radiacaoGlobalDias",
+			[{ x: dias, y: radiacaoGlobalDias, type: "bar" }],
+			layout);
+
+
+		layout.title.text = "Incidência de radiação na superfície";
+		layout.xaxis.title.text = "Semanas";
+		layout.yaxis.title.text = "Radiação kWh/m<sup>2<sup>";
+		Plotly.newPlot("radiacaoGlobalSemanas",
+			[{ x: semanas, y: radiacaoGlobalSemanas, type: "bar" }],
+			layout);
+
+		layout.title.text = "Incidência de radiação na superfície";
+		layout.xaxis.title.text = "Meses";
+		layout.yaxis.title.text = "Radiação kWh/m<sup>2<sup>";
+		Plotly.newPlot("radiacaoGlobalMeses",
+			[{ x: meses, y: radiacaoGlobalMeses, type: "bar" }],
+			layout);
+
+		layout.title.text = "Temperaturas Máximas e Mínimas ao longo dos dias";
+		layout.xaxis.title.text = "Dias";
+		layout.yaxis.title.text = "Temperatura";
+		Plotly.newPlot("temperaturaDoAr",
+			[{ x: dias, y: temperaturaMaximaDias, type: "lines" , name: "Temp. Máx."},{ x: dias, y: temperaturaMinimaDias, type: "lines", name:"Temp. Mín." },{ x: dias, y: temperaturaDeltaDias, type: "lines" , name:"Delta Temp."}],
+			layout);
+
+}	
+
+
+
+</script>
+
+</body>
+<br>
+
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retroespalhamento de Elétrons</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            background: rgb(72, 162, 241);
+            font-family: sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header, section {
+            text-align: center;
+            margin: 20px auto;
+        }
+        header h1 {
+            color: black;
+        }
+        section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            width: 800px;
+            box-shadow: 5px 5px 10px rgb(50,50,50);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Retroespalhamento de Elétrons</h1>
+    </header>
+    
+    <section>
+        <h2>Gráficos</h2>
+        <button onclick="exercicioUm()">Gerar gráficos</button>
+        <div id="grafico"></div>
+        <div id="histograma"></div>
+    </section>
+<script>
+function exercicioUm() {
+    const constantes = {
+        C: 0.2,
+        D: 2.2,
+        coeficientes: [0.94, 9.31, 0.60, 0.01, 14.0, 1.54, 1.64, 5.31],
+        dimensoes: { xMin: -0.2, xMax: 0.2, yMin: -0.2, yMax: 0.2, zMin: -0.14, zMax: 0.14, R: 0.1 }
+    };
+
+    const retroespalhamento = (Z, E, theta) => {
+        E /= 1000; 
+        const [b1, b2, b3, b4, b5, b6, b7, b8] = constantes.coeficientes;
+        const eta0 = b1 * Math.exp(-b2 * Z ** -b3) / (1 + (b4 + b5 * Z ** -b6) * E ** (b7 - b8 / Z));
+        return constantes.C * theta ** constantes.D + eta0;
+    };
+
+    const criarGraficoRetroespalhamento = () => {
+        const elementos = [14, 32]; 
+        const energias = [200, 1000]; 
+        const angulos = Array.from({ length: 90 }, (_, i) => i);
+
+        const dados = elementos.flatMap(Z =>
+            energias.map(E => ({
+                x: angulos,
+                y: angulos.map(theta => retroespalhamento(Z, E, theta * Math.PI / 180)),
+                name: `${Z === 14 ? 'Si' : 'Ge'}, ${E / 1000} MeV`
+            }))
+        );
+
+        const layout = {
+            width: 600,
+            height: 400,
+            xaxis: { title: "<i>θ</i> (graus)", range: [0, 90], dtick: 15 },
+            yaxis: { title: "<i>η</i>(Z, E, θ)", range: [0, 0.8] },
+            legend: { x: 0.05, y: 1 }
+        };
+
+        Plotly.newPlot("grafico", dados, layout);
+    };
+
+    const estaDentro = ({ x, y, z }) => {
+        const { xMin, xMax, yMin, yMax, zMin, zMax } = constantes.dimensoes;
+        return x > xMin && x < xMax && y > yMin && y < yMax && z > zMin && z < zMax;
+    };
+
+    const foiDetectado = ({ x, y, z }) => {
+        const { R } = constantes.dimensoes;
+        return z > R / 2 && Math.sqrt(x ** 2 + y ** 2) < R;
+    };
+
+    const simular = () => {
+        criarGraficoRetroespalhamento();
+
+        const { R } = constantes.dimensoes;
+        const nEmitidos = 10000;
+        const energiaInicial = 660; 
+        const gamma = 1 + energiaInicial / 511;
+        const velocidade = Math.sqrt(1 - 1 / gamma ** 2) * 3e8;
+        const intervaloTempo = 0.0001 / velocidade;
+
+        let angulosDetectados = [], angulosRegistrados = [];
+        let totalDetectados = 0, totalRegistrados = 0;
+
+        for (let i = 0; i < nEmitidos; i++) {
+            const theta = Math.acos(1 - 2 * Math.random());
+            const phi = 2 * Math.PI * Math.random();
+
+            let posicao = { x: 0, y: 0, z: -R / 2 };
+            let velocidadeParticula = {
+                x: velocidade * Math.sin(theta) * Math.cos(phi),
+                y: velocidade * Math.sin(theta) * Math.sin(phi),
+                z: velocidade * Math.cos(theta)
+            };
+
+            const retroespalhou = Math.random() < retroespalhamento(32, energiaInicial / 1000, Math.abs(theta));
+
+            while (estaDentro(posicao) && !foiDetectado(posicao)) {
+                posicao.x += velocidadeParticula.x * intervaloTempo;
+                posicao.y += velocidadeParticula.y * intervaloTempo;
+                posicao.z += velocidadeParticula.z * intervaloTempo;
+            }
+
+            if (foiDetectado(posicao)) {
+                angulosDetectados.push(theta * 180 / Math.PI);
+                totalDetectados++;
+                if (!retroespalhou) {
+                    angulosRegistrados.push(theta * 180 / Math.PI);
+                    totalRegistrados++;
+                }
+            }
+        }
+
+        const dadosHistograma = [
+            {
+                x: angulosDetectados,
+                name: `No detector (${((totalDetectados / nEmitidos) * 100).toFixed(0)}%)`,
+                type: "histogram",
+                autobinx: false,
+                xbins: { start: 0, size: 5, end: 45 },
+                marker: { color: "rgba(200,200,30,1)" }
+            },
+            {
+                x: angulosRegistrados,
+                name: `Registradas (${((totalRegistrados / nEmitidos) * 100).toFixed(0)}%)`,
+                type: "histogram",
+                autobinx: false,
+                xbins: { start: 0, size: 5, end: 45 },
+                marker: { color: "rgba(100,100,15,1)" }
+            }
+        ];
+
+        const layoutHistograma = {
+            width: 600,
+            height: 400,
+            xaxis: { title: "<i>θ</i> (graus)", range: [0, 45], dtick: 15 },
+            yaxis: { title: "<i>N</i>" },
+            legend: { x: 0.5, y: 1.2, xanchor: 'center', orientation: "h" }
+        };
+
+        Plotly.newPlot("histograma", dadosHistograma, layoutHistograma);
+    };
+
+    simular();
+}
+
+
+</script>
+
+</body>
+</html>

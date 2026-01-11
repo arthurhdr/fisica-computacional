@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<body>
+
+<p style="text-align: center;">
+    Insira coordenada k (coluna):
+    <input type="text" id="k">
+    <br>
+    Insira coordenada n (linha):
+    <input type="text" id="n">
+    <br>
+    <input type="button" value="Número na coordenada" onclick="pascalTriangle()"> 
+    <input type="text" id="num">
+
+    <div style="text-align: center;" id="triangulo"></div>
+</p>
+
+<script>
+
+function pascalTriangle(){
+    let triangle = [];
+    let n = parseInt(document.getElementById("n").value);
+    let k = parseInt(document.getElementById("k").value);
+    let txt = "";
+
+    for(let i = 0; i <= n; i++){
+        triangle[i]=[];
+        triangle[i][0] = 1;
+        for (let j = 1; j < i; j++) {
+            triangle[i][j] = triangle[i-1][j-1] + triangle[i-1][j];
+        }
+        triangle[i][i]=1;
+        txt += triangle[i].join(" ")+"<br>"
+    }
+
+    document.getElementById("triangulo").innerHTML = txt;
+    document.getElementById("num").value = triangle[n][k];
+}
+
+</script>
+
+</body>
+
+</html>

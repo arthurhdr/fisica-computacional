@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrais (trapézio, Simpson)</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    list-container {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    list-container div {
+      margin-bottom: 10px;
+      display: flex; /* Align the items in a row */
+    }
+    list-container span {
+      display: inline-block;
+    }
+    body{
+        background: rgb(72, 162, 241);
+        font-family:'Comic Sans MS', 'Chalkboard SE', 'Comic Neue', sans-serif;
+		text-align: center;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<body>
+
+<h1>Integrais (trapézio, Simpson)</h1>
+
+<section>
+<h2>Exercício 1 </h2>
+
+<p>Selecione a função a integrar:</p>
+	<input type="radio" name="bolinha" id="xraizx2" checked>
+	<label for="xraizx2">x(1-x<sup>2</sup>)<sup>1/2</sup></label>
+	<input type="radio" name="bolinha" id="cos">
+	<label for="cos">cos(x)</label>
+	<input type="radio" name="bolinha" id="sen">
+	<label for="sen">sen(x)</label>
+	<input type="radio" name="bolinha" id="x2">
+	<label for="x2">x<sup>2</sup></label><br>
+<p>Escolha o início do seu intervalo de integração (a):</p>
+	<input type="number" value="0" id="a"><br>
+	<p>Escolha o fim do seu intervalo de integração (b):</p>
+	<input type="number" value="1" id="b"><br>
+	<p>Digite o número de intervalos que serão calculados (N):</p>
+	<input type="number" value="101" id="N"><br><br>
+	<input type="button" value="Calcular" onclick="Calcular1()"><br>
+	<br>
+	<div id="valorexato1"></div><br>
+	<div id="grafico"></div><br>
+	<div id="txttrap"></div><br>
+	<div id="errotrap"></div><br>
+	<div id="graficosimp"></div><br>
+	<div id="txtsimp"></div>
+	<div id="errosimp"></div><br>
+	<br>
+</section>
+<br>
+<section>
+	<h2>Exercício 2 </h2>
+	<p>Escolha o número atômico (Z):</p>
+	<input type="number" value="1" id="Z"><br>
+	<p>Escolha o início do seu intervalo de integração (a) em raios de Bohr:</p>
+	<input type="number" value="0" id="a2"><br>
+	<p>Escolha o fim do seu intervalo de integração (b) em raios de Bohr:</p>
+	<input type="number" value="1" id="b2"><br>
+	<p>Digite o número de intervalos que serão calculados (N):</p>
+	<input type="number" value="101" id="N2"><br><br>
+	<input type="button" value="Calcular" onclick="Calcular2()"><br>
+	<br>
+	<div id="grafico2"></div><br>
+	<div id="txttrap2"></div><br>
+	<div id="graficosimp2"></div><br>
+	<div id="txtsimp2"></div>
+</section>
+<br>
+<section>
+	<h2>Exercício 3 </h2>
+	<input type="button" value="Calcular" onclick="Calcular3()"><br><br>
+	<div id="grafico31"></div><br>
+	<div id="grafico32"></div><br>
+	<div id="txttrap3"></div><br>
+	<div id="graficosimp31"></div><br>
+	<div id="graficosimp32"></div><br>
+	<div id="txtsimp3"></div><br>	
+</section>
+<br>
+<section>
+	<h2>Exercício 4 </h2>
+	<input type="button" value="Calcular" onclick="Calcular4()"><br><br>
+	<div id="grafico41"></div><br>
+	<div id="grafico42"></div><br>
+	<div id="txttrap4"></div><br>
+	<div id="graficosimp41"></div><br>
+	<div id="graficosimp42"></div><br>
+	<div id="txtsimp4"></div><br>	
+</section>
+
+<script>
+function xraiz(x){
+	y= (parseFloat(x*Math.sqrt(1-x**2)))
+	return y
+}
+
+function cosx(x){
+	
+		y= (parseFloat(Math.cos(parseFloat(x))))
+	
+	return y
+}
+
+function senx(x){
+	let y = []
+	
+		y= parseFloat(Math.sin(parseFloat(x)))
+	
+	return y
+}
+
+function x2(x){
+	
+	y=(parseFloat(x**2))
+	
+	return y
+}
+
+function areatrapezio(y,intervalo){
+	let soma=0
+	for (let i=0; i<y.length-1;i++){
+		soma+=intervalo*(y[i]+y[i+1])/2
+	}
+	return soma
+}
+
+/*function areasimp(y,intervalo){
+	let soma1=0
+	let soma2=0
+	let area = 0
+
+	for (let i=1; i<y.length/2;i+=2){
+		soma1+=4*(y[2*(i+1)-1])
+	}
+
+	for (let i=2; i<(y.length/2)-1;i+=2){
+		soma2+=2*(y[2*(i+1)])
+	}
+	
+	area = 1/3*intervalo*(y[0]+y[y.length-1]+soma1+soma2)
+	return area
+}*/
+
+function areasimp(y,intervalo){
+	let soma1=0
+
+	for (let i=1;i<y.length-1;i+=2){
+		soma1 += (1/3)*intervalo*(y[i-1]+4*y[i]+y[i+1])
+		
+	}
+	return soma1
+}
+
+
+
+function Calcular1(){
+	let a = parseFloat(document.getElementById("a").value)
+	let b = parseFloat(document.getElementById("b").value)
+	let N = parseInt(document.getElementById("N").value)
+	let intervalo = (b-a)/N
+	let x = []
+	let y = []
+	let ygrafico = []
+	let xgrafico = []
+	let funcao = document.getElementsByName("bolinha")
+
+
+	
+	for (let i=0; i<b-a; i+=(b-a)/1000){
+		
+		xgrafico.push(parseFloat(a)+(i))
+	}
+	console.log(xgrafico, "lista funçãox")
+
+
+	for (let i=0; i<N; i++){
+		
+		x.push(parseFloat(a)+(i*intervalo))
+	}
+	console.log(x, "lista x")
+
+	let funcaoleg = ''
+	let valorexato1 = 0
+	
+
+
+	if (b<a){
+		window.alert("'a' deve ser menor que 'b'!")
+	}
+
+	else{
+		
+		
+		if (funcao[0].checked){
+			if (a<-1||b>1){
+				window.alert("'a' e 'b' não pertencem ao domínio da função. Por favor, escolha valores de 'a' e 'b' entre -1 e 1")
+			}
+			else{
+				for (let i=0;i<x.length;i++){
+					y.push(xraiz(x[i]))
+					
+				}
+
+				for (let i=0;i<xgrafico.length;i++){
+					ygrafico.push(xraiz(xgrafico[i]))
+					
+				}
+			}
+			funcaoleg = "x(1-x<sup>2</sup>)<sup>1/2</sup>"
+			valorexato1=(-1/3*(1 - b**2)**(3/2)) - (-1/3*(1 - a**2)**(3/2))
+		}
+		
+		if (funcao[1].checked){
+			for (let i=0;i<x.length;i++){
+				y.push(cosx(x[i]))
+			}
+
+			for (let i=0;i<xgrafico.length;i++){
+				ygrafico.push(cosx(xgrafico[i]))
+			}
+			funcaoleg = 'cos(x)'
+			valorexato1=Math.sin(b)-Math.sin(a)
+		}
+
+		if (funcao[2].checked){
+			for (let i=0;i<x.length;i++){
+				y.push(senx(x[i]))
+			}
+
+			for (let i=0;i<xgrafico.length;i++){
+				ygrafico.push(senx(xgrafico[i]))
+			}
+			funcaoleg = 'sen(x)'
+			valorexato1=-Math.cos(b)+Math.cos(a)
+		}
+
+		if (funcao[3].checked){
+			for (let i=0;i<x.length;i++){
+				y.push(x2(x[i]))
+			}
+
+			for (let i=0;i<xgrafico.length;i++){
+				ygrafico.push(x2(xgrafico[i]))
+			}
+
+			funcaoleg = 'x<sup>2</sup>'
+			valorexato1=(b)**3/3-a**3/3
+		}
+		
+
+	}
+	
+	console.log(y, 'função')
+	console.log(areatrapezio(y,intervalo),'integral trapézio')
+	console.log(funcaoleg)
+
+	//Parábolas de Simpson
+	//Analisar
+	let listaparabolax = []
+	
+
+	for (let i=1; i<x.length-1; i+=2){
+		let parabola = []
+		for (let j=x[i-1];j<x[i+1];j+=(x[i+1]-x[i-1])/100){
+			
+			parabola.push(j)
+		}
+
+		listaparabolax.push(parabola)
+	}
+	console.log(listaparabolax, "parabolasx")
+
+	let parabolaeq = []
+
+	for (let i=1; i<x.length-1; i+=2){
+		
+		let parabolacoef = []
+		var A = (1/intervalo**2)*((1/2)*(y[i-1])-y[i]+(1/2)*y[i+1])
+		var B = (1/(2*intervalo))*(y[i+1]-y[i-1])
+		var C = y[i]
+		parabolacoef.push(A)
+		parabolacoef.push(B)
+		parabolacoef.push(C)
+		
+
+		parabolaeq.push(parabolacoef)
+	}
+	
+	console.log(parabolaeq, 'parabaeq')
+
+	let listaysimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var ysimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			ysimp = (parabolaeq[i][0]*(listaparabolax[i][j]-listaparabolax[i][49])**2+parabolaeq[i][1]*(listaparabolax[i][j]-listaparabolax[i][49])+parabolaeq[i][2])
+			//console.log(listaparabolax[i][j]-listaparabolax[i][listaparabolax[i].length/2-1], 'aqui', 'comprimento', listaparabolax[i].length)
+			listaysimp.push(ysimp)
+		}
+		
+	}
+
+	let listaxsimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var xsimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			xsimp = (listaparabolax[i][j])
+			listaxsimp.push(xsimp)
+		}
+		
+	}
+	console.log(listaxsimp)
+	console.log(listaysimp, 'ysimplista')
+
+	//gráfico
+
+	//trapézio
+	
+	var grafico = document.getElementById('grafico');
+	var dados = [
+		{ 
+			x: xgrafico, 
+			y: ygrafico,
+			mode: 'lines', name:`${funcaoleg}`
+		},
+		{ 
+			x: x, 
+			y: y,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: x, 
+			y: y,
+			mode: 'lines', fill: "tozeroy", name: "Integral Trapézio"
+		  
+		}
+
+	];
+	
+	var layout = {
+		margin: { t: 25, b:50 },
+		title: "Integral Trapézio",
+		xaxis: { title: '<i>x</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>y</i>', tickformat: '0.2f' } 
+	};
+	
+
+	Plotly.newPlot(grafico,dados,layout)
+	
+	if (N%2==1){
+	//simpson
+	
+	var graficosimp = document.getElementById('graficosimp');
+	var dadossimp = [
+		{ 
+			x: xgrafico, 
+			y: ygrafico,
+			mode: 'lines', name:`${funcaoleg}`
+		},
+		{ 
+			x: x, 
+			y: y,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: listaxsimp, 
+			y: listaysimp,
+			mode: 'lines', fill: "tozeroy", name: "Integral Simpson"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Simpson",
+		xaxis: { title: '<i>x</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>y</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(graficosimp,dadossimp,layout)
+	console.log(areasimp(y,intervalo), 'areasimp')
+	document.getElementById('txtsimp').innerHTML=(`Integral Simpson: ${areasimp(y,intervalo)}`)
+
+
+	let soma1=0
+
+	for (let i=1;i<6;i+=2){
+		soma1 += (1/3)*intervalo*(y[i-1]+4*y[i]+y[i+1])
+		console.log(y,'y',y[i-1],y[i],y[i+1])
+		console.log(soma1,'soma1')
+	}
+
+	}
+	else{
+		document.getElementById("graficosimp").innerHTML=('')
+		document.getElementById('txtsimp').innerHTML=('')
+	}
+
+	document.getElementById('txttrap').innerHTML=(`Integral trapézio: ${areatrapezio(y,intervalo)}`)
+	document.getElementById('valorexato1').innerHTML=(`Valor exato da integral: ${valorexato1}`)
+
+	let errotrap = Math.abs((areatrapezio(y,intervalo)-valorexato1)/valorexato1)*100
+	let errosimp = Math.abs((areasimp(y,intervalo)-valorexato1)/valorexato1)*100
+	console.log(errosimp,errotrap, 'ERROS')
+	document.getElementById('errotrap').innerHTML=(`O erro percentual da integral do trapézio é: ${errotrap.toFixed(2)}%`)
+	document.getElementById('errosimp').innerHTML=(`O erro percentual da integral de Simpson é: ${errosimp.toFixed(2)}%`)
+}
+
+function onda(x){
+
+	let cte = 1/(4*(Math.sqrt(2*Math.PI)))
+	let Z = document.getElementById('Z').value
+	if (Z<0||Z%1!=0){
+		window.alert("O número atômico deve ser um inteiro positivo!")
+	}
+	else{
+		let a0 = 5.2917721067 * 10**-11
+		let psi = cte*((Z/a0)**(3/2))*(2-(Z*x/a0))*(Math.E)**(-Z*x/(2*a0))
+		let y = 4*Math.PI*((x)**2)*(psi**2)
+		return y
+	}
+	
+	
+
+	
+
+}
+function Calcular2(){
+	let a = parseFloat(document.getElementById("a2").value)*5.2917721067 * 10**-11
+	let b = parseFloat(document.getElementById("b2").value)*5.2917721067 * 10**-11
+	let N = parseInt(document.getElementById("N2").value)
+	let intervalo = (b-a)/N
+	let x = []
+	let y = []
+	let ygrafico = []
+	let xgrafico = []
+	let funcao = 1
+
+
+	
+	for (let i=0; i<b-a; i+=(b-a)/1000){
+		
+		xgrafico.push(parseFloat(a)+(i))
+	}
+	console.log(xgrafico, "lista funçãox")
+
+
+	for (let i=0; i<N; i++){
+		
+		x.push(parseFloat(a)+(i*intervalo))
+	}
+	console.log(x, "lista x")
+
+	let funcaoleg = ''
+	let valorexato1 = 0
+	
+
+
+	if (b<a){
+		window.alert("'a' deve ser menor que 'b'!")
+	}
+
+	else{
+		
+		
+		if (funcao==1){
+			if (a<0){
+				window.alert("'a' deve ser positivo.")
+			}
+			else{
+				for (let i=0;i<x.length;i++){
+					y.push(onda(x[i]))
+			
+					
+				}
+
+				for (let i=0;i<xgrafico.length;i++){
+					ygrafico.push(onda(xgrafico[i]))
+					
+				}
+			}
+			funcaoleg = "4 π r<sup>2</sup>|ψ|<sup>2</sup>"
+		}
+	}
+	
+	console.log(y, 'função')
+	console.log(areatrapezio(y,intervalo),'integral trapézio')
+	console.log(funcaoleg)
+
+	//Parábolas de Simpson
+	//Analisar
+	let listaparabolax = []
+	
+
+	for (let i=1; i<x.length-1; i+=2){
+		let parabola = []
+		for (let j=x[i-1];j<x[i+1];j+=(x[i+1]-x[i-1])/100){
+			
+			parabola.push(j)
+		}
+
+		listaparabolax.push(parabola)
+	}
+	console.log(listaparabolax, "parabolasx")
+
+	let parabolaeq = []
+
+	for (let i=1; i<x.length-1; i+=2){
+		
+		let parabolacoef = []
+		var A = (1/intervalo**2)*((1/2)*(y[i-1])-y[i]+(1/2)*y[i+1])
+		var B = (1/(2*intervalo))*(y[i+1]-y[i-1])
+		var C = y[i]
+		parabolacoef.push(A)
+		parabolacoef.push(B)
+		parabolacoef.push(C)
+		
+
+		parabolaeq.push(parabolacoef)
+	}
+	
+	console.log(parabolaeq, 'parabaeq')
+
+	let listaysimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var ysimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			ysimp = (parabolaeq[i][0]*(listaparabolax[i][j]-listaparabolax[i][49])**2+parabolaeq[i][1]*(listaparabolax[i][j]-listaparabolax[i][49])+parabolaeq[i][2])
+			//console.log(listaparabolax[i][j]-listaparabolax[i][listaparabolax[i].length/2-1], 'aqui', 'comprimento', listaparabolax[i].length)
+			listaysimp.push(ysimp)
+		}
+		
+	}
+
+	let listaxsimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var xsimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			xsimp = (listaparabolax[i][j])
+			listaxsimp.push(xsimp)
+		}
+		
+	}
+	console.log(listaxsimp)
+	console.log(listaysimp, 'ysimplista')
+
+	//gráfico
+
+	//trapézio
+	
+	var grafico = document.getElementById('grafico2');
+	var dados = [
+		{ 
+			x: xgrafico, 
+			y: ygrafico,
+			mode: 'lines', name:`${funcaoleg}`
+		},
+		{ 
+			x: x, 
+			y: y,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: x, 
+			y: y,
+			mode: 'lines', fill: "tozeroy", name: "Integral Trapézio"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Trapézio",
+		xaxis: { title: '<i>x</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>y</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(grafico,dados,layout)
+	
+	if (N%2==1){
+	//simpson
+	
+	var graficosimp = document.getElementById('graficosimp2');
+	var dadossimp = [
+		{ 
+			x: xgrafico, 
+			y: ygrafico,
+			mode: 'lines', name:`${funcaoleg}`
+		},
+		{ 
+			x: x, 
+			y: y,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: listaxsimp, 
+			y: listaysimp,
+			mode: 'lines', fill: "tozeroy", name: "Integral Simpson"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Simpson",
+		xaxis: { title: '<i>x</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>y</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(graficosimp,dadossimp,layout)
+	console.log(areasimp(y,intervalo), 'areasimp')
+	document.getElementById('txtsimp2').innerHTML=(`Integral Simpson: ${areasimp(y,intervalo)}`)
+
+
+	let soma1=0
+
+	for (let i=1;i<6;i+=2){
+		soma1 += (1/3)*intervalo*(y[i-1]+4*y[i]+y[i+1])
+		console.log(y,'y',y[i-1],y[i],y[i+1])
+		console.log(soma1,'soma1')
+	}
+
+	}
+	else{
+		document.getElementById("graficosimp2").innerHTML=('')
+		document.getElementById('txtsimp2').innerHTML=('')
+	}
+
+	document.getElementById('txttrap2').innerHTML=(`Integral trapézio: ${areatrapezio(y,intervalo)}`)
+	
+
+	
+}
+
+function Calcular3(){
+
+	let t = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60]
+	let v = [0, 59, 37, 42, 4, 43, 43, 52, 38, 8, 40, 32, 65]
+	let intervalo = 5
+
+	let listaparabolax = []
+	
+
+	for (let i=1; i<t.length-1; i+=2){
+		let parabola = []
+		for (let j=t[i-1];j<t[i+1];j+=(t[i+1]-t[i-1])/100){
+			
+			parabola.push(j)
+		}
+
+		listaparabolax.push(parabola)
+	}
+	console.log(listaparabolax, "parabolasx")
+
+	let parabolaeq = []
+
+	for (let i=1; i<t.length-1; i+=2){
+		
+		let parabolacoef = []
+		var A = (1/intervalo**2)*((1/2)*(v[i-1])-v[i]+(1/2)*v[i+1])
+		var B = (1/(2*intervalo))*(v[i+1]-v[i-1])
+		var C = v[i]
+		parabolacoef.push(A)
+		parabolacoef.push(B)
+		parabolacoef.push(C)
+		
+
+		parabolaeq.push(parabolacoef)
+	}
+	
+	console.log(parabolaeq, 'parabaeq')
+
+	let listaysimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var ysimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			ysimp = (parabolaeq[i][0]*(listaparabolax[i][j]-listaparabolax[i][49])**2+parabolaeq[i][1]*(listaparabolax[i][j]-listaparabolax[i][49])+parabolaeq[i][2])
+			//console.log(listaparabolax[i][j]-listaparabolax[i][listaparabolax[i].length/2-1], 'aqui', 'comprimento', listaparabolax[i].length)
+			listaysimp.push(ysimp)
+		}
+		
+	}
+
+	let listaxsimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var xsimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			xsimp = (listaparabolax[i][j])
+			listaxsimp.push(xsimp)
+		}
+		
+	}
+
+
+
+	let v60listay = []
+
+	for (let i=0; i<listaysimp.length;i++){
+		v60listay.push(listaysimp[i]/60)
+	}
+
+	let v60 = []
+
+	for (let i=0; i<v.length;i++){
+		v60.push(v[i]/60)
+	}
+
+	
+
+	var grafico31 = document.getElementById('grafico31');
+	var dados = [
+		{ 
+			x: t, 
+			y: v,
+			mode: 'lines', name:`v`
+		},
+		{ 
+			x: t, 
+			y: v,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: t, 
+			y: v,
+			mode: 'lines', fill: "tozeroy", name: "Integral Trapézio"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Tapézio",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/h)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(grafico31,dados,layout)
+
+	
+
+	document.getElementById('txttrap3').innerHTML=(`Integral trapézio: ${areatrapezio(v60,intervalo)}`)
+
+
+	var grafico32 = document.getElementById('grafico32');
+	var dados = [
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'lines', name:`v`
+		},
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: t, 
+			y: v60,
+			mode: 'lines', fill: "tozeroy", name: "Integral Trapézio"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Trapézio",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/min)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(grafico32,dados,layout)
+
+
+
+
+
+
+
+
+
+	var graficosimp31 = document.getElementById('graficosimp31');
+	var dadossimp = [
+		{ 
+			x: t, 
+			y: v,
+			mode: 'lines', name:'velocidade'
+		},
+		{ 
+			x: t, 
+			y: v,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: listaxsimp, 
+			y: listaysimp,
+			mode: 'lines', fill: "tozeroy", name: "Integral Simpson"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Simpson",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/h)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(graficosimp31,dadossimp,layout)
+
+	var graficosimp32 = document.getElementById('graficosimp32');
+	var dadossimp = [
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'lines', name:'velocidade'
+		},
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'markers', name:'Vértices do Trapézio'
+		},
+		{
+			x: listaxsimp, 
+			y: v60listay,
+			mode: 'lines', fill: "tozeroy", name: "Integral Simpson"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Simpson",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/min)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(graficosimp32,dadossimp,layout)
+	
+	document.getElementById('txtsimp3').innerHTML=(`Integral Simpson: ${areasimp(v60,intervalo)}`)
+}
+
+function mmc(list) {
+function GCF(a, b) {
+ if (b === 0) return a;
+ else return GCF(b, a % b);
+}
+ return list.reduce(GCF);
+}
+
+function Calcular4(){
+
+
+
+	let toriginal = [0, 9, 12, 15, 21, 24, 27, 33, 36, 42, 51, 54, 60]
+	let voriginal = [0, 59, 37, 42, 4, 43, 43, 52, 38, 8, 40, 32, 65]
+	let intervalo = 60
+	for (let i=0; i<toriginal.length-1; i+=2){
+		if (intervalo>toriginal[i+1]-toriginal[i]){
+			intervalo = toriginal[i+1]-toriginal[i]
+		}
+	}
+	
+	let t = []
+	let v = []
+
+	
+	
+	for (let i=0; toriginal[0]+i*3<60.1; i++){
+		t.push(toriginal[0]+i*intervalo)
+	}
+	
+	
+	for (let i=0; i<voriginal.length-1; i++){
+		v.push(voriginal[i])
+		let inclinacao = (voriginal[i+1]-voriginal[i])/(toriginal[i+1]-toriginal[i])
+		for (let j=1; toriginal[i]+j*intervalo<toriginal[i+1]; j++){
+			
+			v.push(voriginal[i]+(j*intervalo)*inclinacao)
+			console.log(voriginal[i]+(j*intervalo)*inclinacao)
+		}
+	}
+	v.push(voriginal[voriginal.length-1])
+	console.log(v,voriginal, 'v')
+	console.log(t,toriginal,'t')
+	console.log(intervalo,'intervalo')
+
+	let listaparabolax = []
+	
+
+	for (let i=1; i<t.length-1; i+=2){
+		let parabola = []
+		for (let j=t[i-1];j<t[i+1];j+=(t[i+1]-t[i-1])/100){
+			
+			parabola.push(j)
+		}
+
+		listaparabolax.push(parabola)
+	}
+	console.log(listaparabolax, "parabolasx")
+
+	let parabolaeq = []
+
+	for (let i=1; i<t.length-1; i+=2){
+		
+		let parabolacoef = []
+		var A = (1/intervalo**2)*((1/2)*(v[i-1])-v[i]+(1/2)*v[i+1])
+		var B = (1/(2*intervalo))*(v[i+1]-v[i-1])
+		var C = v[i]
+		parabolacoef.push(A)
+		parabolacoef.push(B)
+		parabolacoef.push(C)
+		
+
+		parabolaeq.push(parabolacoef)
+	}
+	
+	console.log(parabolaeq, 'parabaeq')
+
+	let listaysimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var ysimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			ysimp = (parabolaeq[i][0]*(listaparabolax[i][j]-listaparabolax[i][49])**2+parabolaeq[i][1]*(listaparabolax[i][j]-listaparabolax[i][49])+parabolaeq[i][2])
+			//console.log(listaparabolax[i][j]-listaparabolax[i][listaparabolax[i].length/2-1], 'aqui', 'comprimento', listaparabolax[i].length)
+			listaysimp.push(ysimp)
+		}
+		
+	}
+
+	let listaxsimp = []
+	for (let i=0;i<listaparabolax.length;i++){
+		var xsimp = 0
+		for (let j=0; j<listaparabolax[i].length;j++){
+			xsimp = (listaparabolax[i][j])
+			listaxsimp.push(xsimp)
+		}
+		
+	}
+
+
+
+	let v60listay = []
+
+	for (let i=0; i<listaysimp.length;i++){
+		v60listay.push(listaysimp[i]/60)
+	}
+
+	let v60 = []
+
+	for (let i=0; i<v.length;i++){
+		v60.push(v[i]/60)
+	}
+
+	
+
+	
+	
+
+	let v60original = []
+
+	for (let i=0; i<voriginal.length;i++){
+		v60original.push(voriginal[i]/60)
+	}
+	console.log (v60original,voriginal)
+
+
+	
+
+	var grafico41 = document.getElementById('grafico41');
+	var dados = [
+		{ 
+			x: t, 
+			y: v,
+			mode: 'lines', name:`v`
+		},
+		{ 
+			x: t, 
+			y: v,
+			mode: 'markers', name:'Vértices regenerados'
+		},
+		{ 
+			x: toriginal, 
+			y: voriginal,
+			mode: 'markers', name:'Valores originais'
+		},
+		{
+			x: t, 
+			y: v,
+			mode: 'lines', fill: "tozeroy", name: "Integral Trapézio"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Tapézio",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/h)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(grafico41,dados,layout)
+
+	
+
+	document.getElementById('txttrap4').innerHTML=(`Integral trapézio: ${areatrapezio(v60,intervalo)}`)
+
+
+	var grafico42 = document.getElementById('grafico42');
+	var dados = [
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'lines', name:`v`
+		},
+		
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'markers', name:'Vértices regenerados'
+		},
+		{ 
+			x: toriginal, 
+			y: v60original,
+			mode: 'markers', name:'Valores originais'
+		},
+		{
+			x: t, 
+			y: v60,
+			mode: 'lines', fill: "tozeroy", name: "Integral Trapézio"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Trapézio",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/min)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(grafico42,dados,layout)
+
+
+
+
+	var graficosimp41 = document.getElementById('graficosimp41');
+	var dadossimp = [
+		{ 
+			x: t, 
+			y: v,
+			mode: 'lines', name:'velocidade'
+		},
+		{ 
+			x: toriginal, 
+			y: voriginal,
+			mode: 'markers', name:'Valores Originais'
+		},
+		{ 
+			x: t, 
+			y: v,
+			mode: 'markers', name:'Valores Regenerados'
+		},
+		{
+			x: listaxsimp, 
+			y: listaysimp,
+			mode: 'lines', fill: "tozeroy", name: "Integral Simpson"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Simpson",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/h)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(graficosimp41,dadossimp,layout)
+
+	var graficosimp42 = document.getElementById('graficosimp42');
+	var dadossimp = [
+	{ 
+			x: t, 
+			y: v60,
+			mode: 'lines', name:'velocidade'
+		},
+		{ 
+			x: toriginal, 
+			y: v60original,
+			mode: 'markers', name:'Valores Originais'
+		},
+		{ 
+			x: t, 
+			y: v60,
+			mode: 'markers', name:'Valores Regenerados'
+		},
+		{
+			x: listaxsimp, 
+			y: v60listay,
+			mode: 'lines', fill: "tozeroy", name: "Integral Simpson"
+		  
+		}
+
+	];
+	var layout = {
+		margin: { t: 25, b:50 },
+		title:"Integral Simpson",
+		xaxis: { title: '<i>t  (min)</i>' , tickformat: '0.2f' },
+		yaxis: { title: '<i>v (km/min)</i>', tickformat: '0.2f' } 
+	};
+
+	Plotly.newPlot(graficosimp42,dadossimp,layout)
+	
+	document.getElementById('txtsimp4').innerHTML=(`Integral Simpson: ${areasimp(v60,intervalo)}`)
+}
+
+
+
+
+
+
+</script>
+
+</body>
+<br>
+<footer>FSC5705 - Física Computacional</footer>
+</html>

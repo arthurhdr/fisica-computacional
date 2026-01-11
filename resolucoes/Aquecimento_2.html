@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt_br">
+
+<body>
+
+<p style="text-align: center">
+    Gerador de bit aleatório:
+    <br>
+    <input type="button" value="Gerar bit" onclick="randomBit()">
+    <input type="text" placeholder="Bit" id="outputBit">
+    <br>
+    Gerador de byte aleatório:
+    <br>
+    <input type="button" value="Gerar byte" onclick="randomByte()">
+    <input type="text" placeholder="Byte" id="outputByte">
+    <br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    Contagem de "A", "C", "T" e "G":
+    <input type="button" value="Gerar bytes e contar as letras" onclick="randomDna()">
+    <br>
+    A:
+    <input type="text" id="outputA">
+    <br>
+    T:
+    <input type="text" id="outputT">
+    <br>    
+    C:
+    <input type="text" id="outputC">
+    <br>
+    G:
+    <input type="text" id="outputG">
+    <br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    <input type="button" value="Gera (x, y) no circulo" onclick="randomCircle()">
+    <br>
+    <input type="text" id="circle">
+    <br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    <input type="button" value="Gera (x, y) no triângulo" onclick="randomTriangle()">
+    <br>
+    <input type="text" id="triangle">
+    <br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    <input type="button" value="Gera 1 : 2 : 3 : 4" onclick="randomProportion()">
+    <br>
+    <input type="text" id="nume">
+    <br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    <input type="button" value="Gera phi e theta" onclick="randomAngle()">
+    <br>
+    <input type="text" id="angle">
+    <br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    Distância detector-fonte:
+    <br>
+	<input type="number" id="distdec" style="text-align: center">
+	<br>
+	Raio do detector:<br>
+	<input type="number" id="raiodec" style="text-align: center">
+	<br>
+	<input type="button" value="Gerar ângulo" onClick="randomDetect()">
+	<br>
+	Ângulos gerados:
+	<br>
+	<input type="text" id="anggerado" style="text-align: center">
+	<br>
+	Detectado?
+	<br>
+	<input type="text" id="detectou" style="text-align: center">
+	<br>
+</p>
+
+<p style="text-align: center;">
+    <br>
+    Número de Interações:
+    <br>
+    <input type="number" id="interacao">
+    <br>
+
+    <input type="button" value="Gerar complexos" id="geracomp" onClick="mandelbrot()">
+    <br>
+    Complexo Gerado:
+    <br>
+    <input type="text" id="compgerado">
+    <br>
+
+    Pertence ao conjunto?
+    <br>
+    <input type="text" id="respcomplexo">
+</p>
+
+<script>
+
+function randomBit(){
+    document.getElementById("outputBit").value = Math.floor(Math.random()*2);
+}
+
+function randomByte(){
+    let outputByte = "";
+    for(let i = 0; i < 8; i++){
+        outputByte = outputByte + Math.floor(Math.random()*2);
+    }
+    document.getElementById("outputByte").value = outputByte;
+}
+
+function randomDna(){
+    let outputA = 0;
+    let outputT = 0;
+    let outputC = 0;
+    let outputG = 0;
+
+    for(let i = 0; i < 1000000; i++){
+        let dna = "";
+        for(let j = 0; j < 8; j++){
+            dna = dna + Math.floor(Math.random()*2);
+        }
+        switch(dna){
+            case "01000001":
+                outputA = outputA + 1;
+            case "01000011":
+                outputC = outputC + 1;
+            case "01000111":
+                outputG = outputG + 1;
+            case "01010100":
+                outputT = outputT + 1;
+        }
+    }
+    document.getElementById("outputA").value = outputA;
+    document.getElementById("outputC").value = outputC;
+    document.getElementById("outputG").value = outputG;
+    document.getElementById("outputT").value = outputT;
+}
+
+function randomCircle(){
+    let x = Math.random().toPrecision(2);
+    let y = Math.random().toPrecision(2);
+    let r = Math.sqrt(x**2 + y**2).toPrecision(2);
+    let circle = "("+x+", "+y+"), r = "+ r;
+    document.getElementById("circle").value = circle; 
+}
+
+function randomTriangle(){
+    let x = (Math.random() - 0.5).toPrecision(2);
+    let y = (Math.random() * (Math.sqrt(3) / 3 + Math.sqrt(3) / 6)-Math.sqrt(3) / 6).toPrecision(2);
+    let triangle = "("+x+", "+y+")";
+    document.getElementById("triangle").value = triangle;
+}
+
+function randomAngle(){
+    let phi = (Math.random()*Math.PI*2).toPrecision(2);
+    let theta = (Math.random() * (Math.PI/2 + Math.PI/2) - Math.PI/2).toPrecision(2);
+    let angle = "("+theta+", "+phi+")";
+    document.getElementById("angle").value = angle;
+}
+
+function randomProportion(){
+    const p = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4];
+    const r = {1 : 0, 2: 0, 3: 0, 4: 0};
+    
+    for(let i = 0; i < 1000; i++){
+        let idx = p[Math.floor(Math.random()*p.length)];
+        r[idx]++;
+    }
+    document.getElementById("nume").value = r[1]+" : "+r[2]+" : "+r[3]+" : "+r[4];
+} 
+
+function randomDetect(){
+    let sinal=(-1)**(Math.round(Math.random()))
+	let phi=2*Math.random()*Math.PI
+	let theta=sinal*Math.random()*Math.PI*0.5
+	let raio = document.getElementById("raiodec").value
+	let distancia= document.getElementById("distdec").value
+
+
+	document.getElementById("anggerado").value=`Os ângulos são (${theta.toFixed(2)},${phi.toFixed(2)}).`
+
+	if (Math.abs(Math.tan(theta))<=raio/distancia){
+		document.getElementById("detectou").value='Sim'
+	}
+
+	else {
+		document.getElementById("detectou").value='Não'
+	}
+}
+
+function mandelbrot(){
+    let sinal2=(-1)**(Math.round(Math.random()))
+	let a=2*sinal2*Math.random()
+	let b=2*sinal2*Math.random()
+	let n= document.getElementById("interacao").value
+	document.getElementById("compgerado").value=`c=(${a.toFixed(2)})+(${b.toFixed(2)})i`
+
+	let i=0
+	let zna=0
+	let znb=0
+	while(i<n){
+		zna=(zna**2)-(znb**2)+a
+		znb=2*zna*znb+b
+		i+=1
+	}
+	if (zna**2+znb**2<2){
+		document.getElementById("respcomplexo").value='Sim'
+	}
+	else{
+		document.getElementById("respcomplexo").value='Não'
+	}
+}
+
+</script>
+
+</body>
+
+</html>

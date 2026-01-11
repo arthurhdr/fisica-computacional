@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Análise de dados meteorológicos</title>
+	<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+	body{
+	background: rgb(255, 0, 0);
+	font-family:Arial;
+	
+
+}
+	header{
+		color:black;
+		}
+	section{
+		background: white;
+		border-radius:20px;
+		padding:15px;
+		width:500px;
+		margin:auto;
+				box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+	
+	footer{
+		font-style:italic;
+		}
+
+</style>
+
+	
+<header>
+<h1>Análise de dados meteorológicos </h1>
+</header>
+
+<body>
+
+<section>
+	<br>
+	<input type="file" id="file-selector" accept=".csv">
+	<textarea id="fileContent" style="width: 100%; height: 5em;"></textarea>
+
+    <div id="grafico"></div>
+	<div  id="radiacaoGlobal"></div>
+	<div  id="temperaturaDoAr"></div>
+	<div  id="temperaturaDoAr-vs-radiacaoGlobal"></div>
+	<div  id="precipitacaoTotal"></div><br>
+	<div  id="pressaoAtmosferica"></div>
+	<div id="pressaoAtmosferica-vs-precipitacaoTotal"></div>
+	<div  id="direcaoDoVento"></div>	<br>
+	<div  id="velocidadeDoVento-vs-direcaoDoVento"></div>
+	</section>
+
+	
+
+<script>
+
+let lines = []	//importante: vai usar em processData()
+
+
+const fileSelector = document.getElementById('file-selector');
+fileSelector.addEventListener('change', readFile);
+
+function readFile(event) {
+
+	const reader = new FileReader();
+	const file = event.target.files[0];
+	
+	// a codificação dos arquivos do inmet é "windows-1252" (ANSI)
+
+	reader.readAsText(file,"windows-1252");
+	console.log(reader, 'oi 1')
+
+	// função que é executada depois que o arquivo é carregado.
+	// lembrar que na Internet isso pode demorar, por isso tem um 
+	// esquema "assíncrono" (a função só é executada depois do arquivo carregado)
+
+	reader.addEventListener('load', (event) => {
+
+		// conteúdo "bruto" do arquivo
+
+		const result = event.target.result;
+		document.getElementById("fileContent").value = result;
+		processData(result);
+		console.log("oi 2 este é o result",result)
+
+		//result é o nosso texto "refinado"
+	});
+}
+
+function processData(fileData) {
+
+	// analisa o result (verificar linha 125)
+
+
+	// coloca cada linha em um elemento de uma matriz
+	// quando carregada, a página carrega os dados de Florianópolis no arquivo .js
+	// quando o usuário seleciona o arquivo, os dados são os do arquivo selecionado
+
+	
+
+	if (fileData) {
+		lines = fileData.toString().split("\n");
+		console.log(lines, "oi 4")
+	}
+	else {
+		document.getElementById("fileContent").value = lines.join("\n")
+		console.log("oi 5")
+		//Isso é enutiu
+	}
+	console.log('oi 3. Essas são as "lines"', lines)
+	// outra matriz para ficar somente com os dados, sem o cabeçalho
+
+	let regs = [];
+
+	// coloca em regs somente as linhas que começam com um número inteiro (tipo 2022)
+
+	for (let i=0; i<lines.length; i++) {
+		let flds = lines[i].split(";");
+		console.log('Elemento flds[0] = ', flds[0])
+		if (parseInt(flds[0].split("/")[0])>0) regs.push(flds);
+	}
+	console.log(regs)
+
+	// descobre em que linha estão os nomes das variáveis 
+	// (é uma linha que começa com a palavra "Data")
+
+	let i = 0;
+	let tkn;
+	let varNames;
+	do {
+		tkn = lines[i].split(";")[0];
+		i++;
+	}
+	while (tkn!="Data");
+	varNames = lines[i-1].split(";");
+	console.log(varNames)
+
+	let layout = {
+		width: 500, height: 400, 
+		margin: { t: 60, b: 60, l: 60, r: 40 },
+		title: { text: ""}, 
+		xaxis: { title: { text: ""}}, 
+		yaxis: { title: {text: ""}} 
+	};
+
+		// índice da coluna com "Precipitação"
+
+		let ird;
+		let varName = "PRECIPITAÇÃO"
+		i = 0;
+	do {
+			tkn = varNames[i].split(" ")[0] 
+			i++;
+	} while (tkn!=varName);
+		ird = i-1;
+		let precipitacaoTotal = [];
+	for (let i=0; i<regs.length; i++) precipitacaoTotal.push(parseFloat(regs[i][ird].split(",")[0].replace(",",".")));
+		layout.title.text = "Precipitação total";
+		layout.xaxis.title.text = "dias x horas do ano (365 x 24 = 8760 canais)";
+		layout.yaxis.title.text = "Precipitação";
+		Plotly.newPlot("precipitacaoTotal",
+			[{ y: precipitacaoTotal, type: "bar" },],
+			layout);
+
+	// índice da coluna com "pressão atmosferica"
+
+		let ipr;
+		varName = "PRESSÃO";
+		i = 0;
+		do {
+			tkn = varNames[i].split(" ")[0] 
+			i++;
+	} while (tkn!=varName);
+		ipr = i-1;
+		let pressaoAtmosferica = [];
+	for (let i=0; i<regs.length; i++) pressaoAtmosferica.push(parseFloat(regs[i][ipr].replace(",",".")));
+		layout.title.text = "Pressão atmosférica ao nível da estação";
+		layout.xaxis.title.text = "dias x horas do ano (365 x 24 = 8760 canais)";
+		layout.yaxis.title.text = "Presão";
+		Plotly.newPlot("pressaoAtmosferica",
+			[{ y: pressaoAtmosferica, type: "bar" }],
+			layout);
+
+		layout.title.text = "Pressão atmosférica \u00D7 Precipitação";
+		layout.xaxis.title.text = "Precipitação Total";
+		layout.yaxis.title.text = "Pressão";
+		Plotly.newPlot("pressaoAtmosferica-vs-precipitacaoTotal",
+			[{ x: precipitacaoTotal, y: pressaoAtmosferica, type: "scatter", mode: "markers", marker: { size: 1 } }],
+			layout);
+
+
+
+			// índice da coluna com "direção do vento"
+
+		let idv;
+		varName = "VENTO, DIREÇÃO HORARIA (gr) (° (gr))"
+		i = 0;
+	do {
+			tkn = varNames[i] 
+			i++;
+	} while (tkn!=varName);
+		idv = i-1;
+		let direcaoDoVento = [];
+	for (let i=0; i<regs.length; i++) direcaoDoVento.push(parseFloat(regs[i][idv].replace(",",".")));
+		layout.title.text = "Direção do vento";
+		layout.xaxis.title.text = "dias x horas do ano (365 x 24 = 8760 canais)";
+		layout.yaxis.title.text = "Direção do Vento";
+		Plotly.newPlot("direcaoDoVento",
+			[{ y: direcaoDoVento, type: "bar" },],
+			layout);
+
+	// índice da coluna com "velocidade do vento"
+
+		let ivv;
+		varName = "VENTO, VELOCIDADE HORARIA (m/s)";
+		i = 0;
+		do {
+			tkn = varNames[i] 
+			i++;
+	} while (tkn!=varName);
+		ivv = i-1;
+		let velocidadeDoVento = [];
+	for (let i=0; i<regs.length; i++) velocidadeDoVento.push(parseFloat(regs[i][ivv].replace(",",".")));
+		layout.title.text = "Velocidade do vento";
+		layout.xaxis.title.text = "dias x horas do ano (365 x 24 = 8760 canais)";
+		layout.yaxis.title.text = "Presão";
+		Plotly.newPlot("velocidadeDoVento",
+			[{ y: velocidadeDoVento, type: "bar" }],
+			layout);
+
+		layout.title.text = "Direção do vento \u00D7 Velocidade do vento";
+		layout.xaxis.title.text = "Direção do vento";
+		layout.yaxis.title.text = "Velocidade do vento";
+		Plotly.newPlot("velocidadeDoVento-vs-direcaoDoVento",
+			[{ x: direcaoDoVento, y: velocidadeDoVento, type: "scatter", mode: "markers", marker: { size: 1 } }],
+			layout);
+
+}	
+
+</script>
+</body>
+
+</html>

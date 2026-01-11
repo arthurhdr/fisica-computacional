@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números aleatórios não uniformes 3</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    body{
+    background: rgb(72, 162, 241);
+    font-family:sans-serif;
+    
+
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:500px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Números aleatórios não uniformes 2</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Exercício 1</h2>
+    Quantidade de números aleatórios: <br>
+    <input type="number" id="quantidadeAleatorios"><br>
+    Quantidade de desvios-padrões calculados: <br>
+    <input type="number" id="quantidadeExecucoes"><br>
+    <input type="button" value="Clique para gerar o gráfico" onclick="randomDP()"><br>
+    <div id="graficoMedia"></div>
+    <div id="graficoDesvioPadrao"></div>
+</section>
+<br>
+<section>
+    <h2>Exercício 2</h2>
+    Quantidade de números gerados:
+    <input type="number" id="numerosGerados"><br>
+    <input type="button" value="Clique para gerar o gráfico e avliar o tempo de cada função" onclick="avaliarTempo()"><br>
+    <div id="graficoDeTempos"></div>
+</section>
+<br>
+
+
+
+<script>
+function randomDP(){
+    let N = parseFloat(document.getElementById("quantidadeAleatorios").value);
+    let exec = parseFloat(document.getElementById("quantidadeExecucoes").value);
+
+    const mediasx = [];
+    const desviosPadroes = [];
+
+    for(let j = 0; j < exec; j++){
+        const xi = [];
+        let xm = 0;
+        for(let i = 0; i <  N; i++){
+            let xtemp = Math.random();
+            xi.push(xtemp);
+            xm += xtemp;
+        }
+
+        xm /= N
+        mediasx.push(xm)
+
+        let desvioPadrao = 0;
+
+        for(let k = 0; k < N; k++){
+            desvioPadrao += (xi[k]-xm)**2
+        }
+
+        desvioPadrao = Math.sqrt((desvioPadrao)/(N - 1));
+        desviosPadroes.push(desvioPadrao);
+    }
+
+    console.log(desviosPadroes);
+
+    const desviosPadroesNovo = [];
+
+    for(let i = 0; i < desviosPadroes.length; i++){
+        let tempDesv = 12*(Math.pow(desviosPadroes[i],2)); 
+        desviosPadroesNovo.push(tempDesv);
+    }
+
+    console.log(desviosPadroesNovo)
+
+    var dadosDesvioPadrao = {
+        x: desviosPadroesNovo,
+        type: 'histogram',
+    };
+
+    var layoutDesvioPadrao = {
+        xaxis: {title: "12 x desvio²"}
+    };
+
+    var dadosMedias = {
+        x: mediasx,
+        type: 'histogram'
+    };
+
+    var layoutMedias = {
+        xaxis: {title: "Média"}
+    }
+    
+    var dadosMediasGrafico = [dadosMedias];
+    var dadosDesvioPadraoGrafico = [dadosDesvioPadrao];
+
+    Plotly.newPlot('graficoMedia', dadosMediasGrafico, layoutMedias);
+    Plotly.newPlot('graficoDesvioPadrao',  dadosDesvioPadraoGrafico, layoutDesvioPadrao);
+}
+
+function randBM(){
+    const listaZ = [];
+    let quantidade = parseInt(document.getElementById("numerosGerados").value);
+    let z1 = 0; 
+    let z2 = 0;
+
+    for(let i = 0; i < (quantidade/2); i++){
+        let x1 = Math.random();
+        let x2 = Math.random();
+
+        z1 = Math.sqrt(-2*Math.log(x1))*Math.cos(2*Math.PI*x2);
+        z2 = Math.sqrt(-2*Math.log(x1))*Math.sin(2*Math.PI*x2);
+
+        listaZ.push(z1, z2)
+    };
+    
+    return listaZ;
+}
+
+function randTCL(){
+    const valoresZ = [];
+    let quantidadeNumeros = parseInt(document.getElementById("numerosGerados").value);
+
+    for(let i = 0; i < quantidadeNumeros; i++){
+        let z = 0
+        for(let j = 0; j < 12; j++){
+            z += Math.random();
+        }
+
+        z -= 6;
+        valoresZ.push(z)
+    }
+
+    return valoresZ;
+}
+
+
+</script>    
+
+</body>
+</html>

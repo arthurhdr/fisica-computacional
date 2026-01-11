@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<body>
+
+<p style="text-align: center;">
+    Densidade do dado:
+    <input type="text" id="rhoDado"><br>
+    Densidade das esferas:
+    <input type="text" id="rhoEsfera"><br>
+    Lado do dado:
+    <input type="text" id="ladoDado"><br>
+    Raio das esferas:
+    <input type="text" id="raioEsfera"><br>
+    <input type="button" value="Calcular o centro de massa" onclick="coordCentro()">
+    <input type="text" id="coordenadas">
+    
+</p>
+
+<p style="text-align: center;">
+    
+</p>
+
+<script>
+
+function coordCentro(){
+    let ladoCubo = parseFloat(document.getElementById("ladoDado").value);
+    let raioEsfera = parseFloat(document.getElementById("raioEsfera").value);
+    let densidadeCubo = parseFloat(document.getElementById("rhoDado").value);
+    let densidadeEsfera = parseFloat(document.getElementById("rhoEsfera").value);
+
+    
+    const volumeCubo = Math.pow(ladoCubo, 3);
+    const massaCubo = densidadeCubo * volumeCubo;
+    
+    const volumeEsfera = (4 / 3) * Math.PI * Math.pow(raioEsfera, 3);
+    const massaEsfera = densidadeEsfera * volumeEsfera;
+    
+    
+    const coordenadasEsferas = [
+        { x: ladoCubo / 4, y: ladoCubo / 4, z: ladoCubo / 4 },
+        { x: 3 * ladoCubo / 4, y: ladoCubo / 4, z: ladoCubo / 4 },
+        { x: ladoCubo / 4, y: 3 * ladoCubo / 4, z: ladoCubo / 4 },
+        { x: 3 * ladoCubo / 4, y: 3 * ladoCubo / 4, z: ladoCubo / 4 },
+        { x: ladoCubo / 4, y: ladoCubo / 4, z: 3 * ladoCubo / 4 },
+        { x: 3 * ladoCubo / 4, y: ladoCubo / 4, z: 3 * ladoCubo / 4 },
+        { x: ladoCubo / 4, y: 3 * ladoCubo / 4, z: 3 * ladoCubo / 4 },
+        { x: 3 * ladoCubo / 4, y: 3 * ladoCubo / 4, z: 3 * ladoCubo / 4 }
+    ];
+
+    
+    let massaTotalEsferas = 0;
+    let somaX = 0;
+    let somaY = 0;
+    let somaZ = 0;
+    
+    coordenadasEsferas.forEach(coord => {
+        massaTotalEsferas += massaEsfera;
+        somaX += coord.x * massaEsfera;
+        somaY += coord.y * massaEsfera;
+        somaZ += coord.z * massaEsfera;
+    });
+
+    const massaCuboAjustada = massaCubo - massaTotalEsferas;
+    
+    const centroCuboX = ladoCubo / 2;
+    const centroCuboY = ladoCubo / 2;
+    const centroCuboZ = ladoCubo / 2;
+    
+    const coordenadaCentroCubo = massaCuboAjustada * centroCuboX + somaX;
+    const coordenadaCentroCuboY = massaCuboAjustada * centroCuboY + somaY;
+    const coordenadaCentroCuboZ = massaCuboAjustada * centroCuboZ + somaZ;
+    
+    const massaTotal = massaCuboAjustada + massaTotalEsferas;
+    
+    const centroMassaX = coordenadaCentroCubo / massaTotal;
+    const centroMassaY = coordenadaCentroCuboY / massaTotal;
+    const centroMassaZ = coordenadaCentroCuboZ / massaTotal;
+    
+    let CentroDeMassa = "("+centroMassaX +", "+centroMassaY+", "+centroMassaZ+")";
+    document.getElementById("coordenadas").value = CentroDeMassa;
+}
+
+
+
+
+
+</script>
+
+</body>
+
+</html>

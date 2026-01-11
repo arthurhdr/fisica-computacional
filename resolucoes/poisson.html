@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Método da relaxação e a equação de Poisson</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    list-container {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    list-container div {
+      margin-bottom: 10px;
+      display: flex;
+    }
+    list-container span {
+      display: inline-block;
+    }
+    body{
+        background: rgb(72, 162, 241);
+        font-family:sans-serif;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Método da relaxação e a equação de Poisson</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Exercício um</h2>
+    <input type="button" value="Clique para calcular o campo potencial" onclick="exercicioUm()">
+    <div id="valoresDoPotencial"></div>
+</section>
+<br>
+<section>
+    <h2>Exercício dois</h2>
+    <input type="button" value="Clique para calcular o campo elétrico" onclick="exercicioDois()">
+    <div id="valoresCampoEletrico"></div>
+    <div id="valoresCampoEletricoX"></div>
+    <div id="valoresCampoEletricoY"></div>
+</section>
+
+
+<script>
+function calculoPotencial() {
+    const matrizIndicacao = [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,3,0,0,0,0,0,0,0,3,0,0,0,0,0,1],
+        [1,0,0,0,0,3,3,3,0,0,0,0,0,3,3,3,0,0,0,0,1],
+        [1,0,0,0,0,0,3,0,0,0,0,0,0,0,3,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,2,2,0,0,0,0,0,0,0,2,2,0,0,0,0,1],
+        [1,0,0,0,0,0,0,2,2,0,0,0,2,2,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+    ];
+
+    const regiaoPotencial = matrizIndicacao.map(linha => linha.map(valor => {
+        if (valor === 2) return 100;
+        if (valor === 3) return -100;
+        return 0;
+    }));
+
+    const regiaoMinima = JSON.parse(JSON.stringify(regiaoPotencial));
+    const toleranciaPotencial = 0.1;
+    let converge;
+
+    do {
+        converge = true;
+        for (let i = 1; i < matrizIndicacao.length - 1; i++) {
+            for (let j = 1; j < matrizIndicacao[0].length - 1; j++) {
+                if (matrizIndicacao[i][j] === 0) {
+                    const novoValor = 0.25 * (
+                        regiaoPotencial[i - 1][j] +
+                        regiaoPotencial[i][j - 1] +
+                        regiaoPotencial[i + 1][j] +
+                        regiaoPotencial[i][j + 1]
+                    );
+                    if (Math.abs(novoValor - regiaoPotencial[i][j]) > toleranciaPotencial) {
+                        converge = false;
+                    }
+                    regiaoMinima[i][j] = novoValor;
+                }
+            }
+        }
+        for (let i = 1; i < matrizIndicacao.length - 1; i++) {
+            for (let j = 1; j < matrizIndicacao[0].length - 1; j++) {
+                if (matrizIndicacao[i][j] === 0) {
+                    regiaoPotencial[i][j] = regiaoMinima[i][j];
+                }
+            }
+        }
+    } while (!converge);
+
+    return regiaoPotencial;
+}
+
+
+function exercicioUm(){
+    const matriz = calculoPotencial();
+
+    var strEX = "<h2>Dados do potencial: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+    for (var i=0;i<matriz.length;i++) {
+        strEX += "<tr style='height:25px'>";
+        for (var j=0;j<matriz.length;j++) {
+            strEX += "<td>" + Math.round(matriz[i][j]) + "</td>";
+        }
+        strEX += "</tr>";
+    }
+    strEX += "</table>";
+
+    document.getElementById("valoresDoPotencial").innerHTML = strEX;
+}
+
+function exercicioDois(){
+    const campoPotencial = calculoPotencial();
+    const passo = 0.095;
+    const campoEmX = [];
+    const campoEmY = [];
+    const campoEletrico = [];
+    const x = [];
+    const y = [];
+
+    for (let i = 0; i < campoPotencial.length; i++) {
+        campoEmX[i] = [];
+        campoEmY[i] = [];
+        campoEletrico[i] = [];
+        x[i] = [];
+        y[i] = [];
+
+        for (let j = 0; j < campoPotencial[0].length; j++) {
+            x[i][j] = -1 + i * passo;
+            y[i][j] = -1 + j * passo;
+
+        const isBorda = i === 0 || i === campoPotencial.length - 1 || j === 0 || j === campoPotencial[0].length - 1;
+
+        if (isBorda) {
+        campoEmX[i][j] = 0;
+        campoEmY[i][j] = 0;
+        } else {
+        campoEmX[i][j] = -(campoPotencial[i][j + 1] - campoPotencial[i][j - 1]) / (2 * passo);
+        campoEmY[i][j] = -(campoPotencial[i + 1][j] - campoPotencial[i - 1][j]) / (2 * passo);
+        }
+
+    campoEletrico[i][j] = Math.sqrt(campoEmX[i][j] ** 2 + campoEmY[i][j] ** 2);
+    }
+    }
+
+
+    var strEX = "<h2>Dados do campo elétrico: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+    for (var i=0;i<campoEletrico.length;i++) {
+        strEX += "<tr style='height:25px'>";
+        for (var j=0;j<campoEletrico.length;j++) {
+            strEX += "<td>" + Math.round(campoEletrico[i][j]) + "</td>";
+        }
+        strEX += "</tr>";
+    }
+    strEX += "</table>";
+    document.getElementById("valoresCampoEletrico").innerHTML = strEX;
+
+    var strEX = "<h2>Dados do campo elétrico no componente X: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+    for (var i=0;i<campoEmX.length;i++) {
+        strEX += "<tr style='height:25px'>";
+        for (var j=0;j<campoEmX.length;j++) {
+            strEX += "<td>" + Math.round(campoEmX[i][j]) + "</td>";
+        }
+        strEX += "</tr>";
+    }
+    strEX += "</table>";
+    document.getElementById("valoresCampoEletricoX").innerHTML = strEX;
+
+    var strEX = "<h2>Dados do campo elétrico no componente Y: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+    for (var i=0;i<campoEmY.length;i++) {
+        strEX += "<tr style='height:25px'>";
+        for (var j=0;j<campoEmY.length;j++) {
+            strEX += "<td>" + Math.round(campoEmY[i][j]) + "</td>";
+        }
+        strEX += "</tr>";
+    }
+    strEX += "</table>";
+    document.getElementById("valoresCampoEletricoY").innerHTML = strEX;
+}
+
+</script>
+
+</body>
+
+</html>

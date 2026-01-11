@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<body>
+<p style="text-align: center">
+	Insira o número: 
+	<br>
+	<input type="text" id="input" placeholder="Digite o numero a ser convertido" style="text-align: center">
+	<br>
+	<input type="button" value="bin > dec" onCLick="binToDec()">
+	<input type="button" value="dec > bin" onCLick="decToBin()">
+	<input type="button" value="dec > hex" onCLick="decToHex()">
+	<input type="button" value="bin > hex" onCLick="binToHex()">
+	<br>
+	Output:
+	<br>
+	<output type="text" id="output">
+</p>
+
+<p style="text-align: center">
+	<br>
+	Insíra o número de matrícula:
+	<br>
+	<input type="text" id="inputdv" placeholder="Digite o número de matrícula" style="text-align: center">
+	<br>
+	<input type="button" value="Digito verificador" onclick="CalcDV()">
+	<br>
+	Digito verificador:
+	<br>
+	<output type="text" id="outputdv">
+
+</p>
+
+<p style="text-align: center">
+	<br>
+	Insira o argumento (x) em radianos:
+	<br>
+	<input type="text" id="argument" placeholder="Digite o valor de x" style="text-align: center">
+	<br>
+	Insira a tolerância (ε):
+	<br>
+	<input type="text" id="tolerance" placeholder="Digite a tolerância" style="text-align: center">
+	<br>
+	<input type="button" value="calcula" onClick="calculateSin()">
+	<br>
+	Valor exato:
+	<br>
+	<output type="text" id="exactValue"></output>
+	<br>
+	Valor aproximado:
+	<br>
+	<output type="text" id="approxValue"></output>
+	<br>
+	Número de termos:
+	<br>
+	<output type="text" id="numTerms"></output>
+</p>
+
+<p style="text-align: center">
+	<br>
+	Insira os parâmetros para o oscilador harmônico amortecido:
+	<br>
+	Amplitude inicial (a0):
+	<br>
+	<input type="text" id="a0" placeholder="Digite a amplitude inicial" style="text-align: center">
+	<br>
+	Frequência angular (ω):
+	<br>
+	<input type="text" id="omega" placeholder="Digite a frequência angular" style="text-align: center">
+	<br>
+	Coeficiente de amortecimento (b):
+	<br>
+	<input type="text" id="b" placeholder="Digite o coeficiente de amortecimento" style="text-align: center">
+	<br>
+	Tempo (t):
+	<br>
+	<input type="text" id="time" placeholder="Digite o tempo" style="text-align: center">
+	<br>
+	<input type="button" value="calcula amplitude" onClick="calculateAmplitude()">
+	<br>
+	Amplitude no tempo t:
+	<br>
+	<output type="text" id="amplitude"></output>
+</p>
+
+<script>
+function binToDec() {
+	let input = document.getElementById("input").value;
+	let output = 0;
+	for(let i = 0; i<input.length; i++){
+		output = output + input[i] * 2**(input.length-1-i); 
+	}
+	document.getElementById("output").value = output;
+}
+
+function decToBin() {
+	let input = parseInt(document.getElementById("input").value);
+	let output = "";
+	if(input === 0){
+		document.getElementById("output").value = 0;
+		return;
+	}
+	while(input > 0){
+		output = (input % 2) + output;
+		input = Math.floor(input/2);
+	}
+	document.getElementById("output").value = output;	
+}
+
+function decToHex() {
+    let input = parseInt(document.getElementById("input").value);
+    let output = "";
+    const hexDigits = "0123456789ABCDEF";
+
+    if (input === 0) {
+        document.getElementById("output").value = "0";
+        return;
+    }
+
+    while (input > 0) {
+        output = hexDigits[input % 16] + output;
+        input = Math.floor(input / 16);
+    }
+
+    document.getElementById("output").value = output;
+}
+
+
+function binToHex() {
+    let input = document.getElementById("input").value;
+    let output = "";
+    const binToHexMap = {
+        "0000": "0", "0001": "1", "0010": "2", "0011": "3",
+        "0100": "4", "0101": "5", "0110": "6", "0111": "7",
+        "1000": "8", "1001": "9", "1010": "A", "1011": "B",
+        "1100": "C", "1101": "D", "1110": "E", "1111": "F"
+    };
+
+    while (input.length % 4 !== 0) {
+        input = "0" + input;
+    }
+
+    for (let i = 0; i < input.length; i += 4) {
+        let j = input.substring(i, i + 4);
+        output += binToHexMap[j];
+    }
+
+    document.getElementById("output").value = output;
+}
+
+
+function CalcDV() {
+	let inputdv = document.getElementById("inputdv").value;
+	let outputdv = 0;
+	for (let i=0; i<inputdv.length; i++){
+		outputdv = outputdv + parseInt(inputdv[i]) * (i+2);
+	}
+	outputdv = outputdv % 10
+	document.getElementById("outputdv").value = outputdv;
+}
+
+function factorial(n) {
+    if (n === 0 || n === 1) {
+        return 1;
+    }
+    let result = 1;
+    for (let i = 2; i <= n; i++) {
+        result *= i;
+    }
+    return result;
+}
+
+function sin(x, epsilon) {
+    let term = x;
+    let sum = term;
+    let n = 1;
+
+    while (Math.abs(term) > epsilon) {
+        term = Math.pow(-1, n) * Math.pow(x, 2 * n + 1) / factorial(2 * n + 1);
+        sum += term;
+        n++;
+    }
+
+    return { approximation: sum, terms: n };
+}
+
+function calculateSin() {
+    let x = parseFloat(document.getElementById("argument").value);
+    let epsilon = parseFloat(document.getElementById("tolerance").value);
+    
+    let exactValue = Math.sin(x);
+    document.getElementById("exactValue").value = exactValue;
+    
+    let result = sin(x, epsilon);
+    document.getElementById("approxValue").value = result.approximation;
+    document.getElementById("numTerms").value = result.terms;
+}
+
+function oha(a0, omega, b, t) {
+    return a0 * Math.cos(omega * t) * Math.exp(-b * t);
+}
+
+function calculateAmplitude() {
+    let a0 = parseFloat(document.getElementById("a0").value);
+    let omega = parseFloat(document.getElementById("omega").value);
+    let b = parseFloat(document.getElementById("b").value);
+    let t = parseFloat(document.getElementById("time").value);
+    
+    let amplitude = oha(a0, omega, b, t);
+    document.getElementById("amplitude").value = amplitude;
+}
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números aleatórios não uniformes 4</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    body{
+    background: rgb(72, 162, 241);
+    font-family:sans-serif;
+    
+
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:500px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header style="font-family: sans-serif;">
+<h1>Números aleatórios não uniformes 4</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Gerar gráfico</h2>
+    Insira a quantidade de números aleatórios gerados:
+    <input type="number" id="numerosGerados"><br>
+    <input type="button" value="gerar gráfico" onclick="generateGraph()"><br>
+    <div id="grafico"></div>
+</section>
+
+<script>
+function generateGraph(){
+    numeros =  parseInt(document.getElementById("numerosGerados").value); 
+
+    const dadosExperimentais = [
+        [3,1439],[9,1403],[15,1324],[21,1175],[27,971],[33,760],[39,595],[45,513],[51,510],
+        [57,548],[63,569],[69,531],[75,425],[81,282],[87,155],[93,95],[99,120],[105,212],
+        [111,319],[117,390],[123,392],[129,335],[135,263],[141,230],[147,277],[153,406],[159,582],
+        [165,751],[171,864],[177,909]
+    ];
+
+    let fda = [dadosExperimentais[0][1]];
+
+    for (let i=1; i<dadosExperimentais.length; i++){
+        fda.push(fda[fda.length-1] + dadosExperimentais[i][1]);
+    }
+
+    for (let i=0; i<fda.length; i++){
+        fda[i] /= fda[fda.length-1]; 
+    }
+
+    let valoresDeX = [];
+
+    for (let i=0; i < numeros; i++) {
+        let numeroAleatorio = Math.random();
+        for (let j = 1; j < fda.length; j++) {
+            if ((numeroAleatorio>=fda[j-1]) && (numeroAleatorio<fda[j])){
+                valoresDeX.push(dadosExperimentais[j-1][0] + (numeroAleatorio-fda[j-1]) * (dadosExperimentais[j][0]-dadosExperimentais[j-1][0])/(fda[j]-fda[j-1]));
+                break;
+            }
+        }
+    }
+
+  data = [ 
+    { 
+      x: valoresDeX, 
+      type: "histogram",
+      xbins: { 
+        start: 0, 
+        size: 1, 
+        end: 180
+        }
+    }
+    ];
+
+    layout = {
+        xaxis: {title: "ângulo (°)", range: [0,180]},
+        yaxis: {title: "<i>N</i>"}
+    };
+
+    Plotly.newPlot("grafico",data,layout);
+}
+
+</script>
+
+</body>
+
+</html>

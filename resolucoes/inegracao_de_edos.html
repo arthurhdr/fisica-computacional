@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integração de EDOs</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    list-container {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    list-container div {
+      margin-bottom: 10px;
+      display: flex; /* Align the items in a row */
+    }
+    list-container span {
+      display: inline-block;
+    }
+    body{
+        background: rgb(72, 162, 241);
+        font-family:sans-serif;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Integração de EDOs</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Exercicio 1</h2>
+    <input type="button" value="Digite para gerar o gŕafico" onclick="exercicioUm()">
+    <div id="grafico"></div>
+</section>
+<br>
+<section>
+    <h2>Exercicio 2</h2>
+    <input type="button" value="Digite para gerar o gŕafico" onclick="exercicioDois()">
+    <div id="graficoDois"></div>
+</section>
+<br>
+<section>
+    <h2>Exercicio 3</h2>
+    <input type="button" value="Digite para gerar o gŕafico" onclick="exercicioTres()">
+    <div id="graficoTres"></div>
+</section>
+
+<script>
+function ondaQuadrada(t){
+    let lt = t % 1;
+    if(lt < 0.5){return 1;}
+    else{return -1;}
+}
+
+function exercicioUm(){
+    const valoresDaCorrenteCos = [0];
+    const valoresDaCorrenteSin = [0];
+    const valoresDaCorrenteSqr = [0];
+    const valoresDaPotenciaSqr = [0];
+    const valoresDoPotencialSin = [0];
+    const valoresDoPotencialCos = [0];
+    const valoresDoPotencialSqr = [0];
+    const tempo = [0];
+    let deltaTempo = 0.01
+    
+    
+    for(let i = 1; i < 1000 ; i++){
+        valoresDaCorrenteCos.push(valoresDaCorrenteCos[i-1]+(Math.cos(2*Math.PI*tempo[i-1])-valoresDaCorrenteCos[i-1]*0.25)*deltaTempo);
+        tempo.push(tempo[i-1]+deltaTempo);
+    }
+
+    for(let i = 1; i < 1000 ; i++){
+        valoresDaCorrenteSin.push(valoresDaCorrenteSin[i-1]+(Math.sin(2*Math.PI*tempo[i-1])-valoresDaCorrenteSin[i-1]*0.25)*deltaTempo);
+    }
+
+    for(let i = 0; i < 1000; i++){
+        valoresDaPotenciaSqr.push(ondaQuadrada(tempo[i]));
+    }
+
+    for(let i = 1; i < 1000 ; i++){
+        valoresDaCorrenteSqr.push(valoresDaCorrenteSqr[i-1]+(ondaQuadrada(tempo[i-1])-valoresDaCorrenteSqr[i-1]*0.25)*deltaTempo);
+    }
+
+    for(let i = 0; i < 1000; i++){
+        valoresDoPotencialCos.push(Math.cos(2*Math.PI*tempo[i]));
+    }
+
+    for(let i = 0; i < 1000; i++){
+        valoresDoPotencialSin.push(Math.sin(2*Math.PI*tempo[i]));
+    }
+
+    var firstTrace = {
+        x: tempo,
+        y: valoresDaCorrenteCos,
+        name: 'I_cos'
+    };
+
+    var secondTrace = {
+        x: tempo,
+        y: valoresDaCorrenteSin,
+        name: 'I_sin'
+    };
+
+    var thirdTrace = {
+        x: tempo,
+        y: valoresDaPotenciaSqr,
+        name: 'V_sqr',
+        mode: 'lines',
+        line: {
+            dash: 'dot',
+            width: 4
+            }
+    };
+
+    var fourthTrace = {
+        x: tempo,
+        y: valoresDaCorrenteSqr,
+        name: 'I_sqr'
+    };
+
+    var fifthTrace = {
+        x: tempo,
+        y: valoresDoPotencialCos,
+        name: 'V_cos',
+        mode: 'lines',
+        line: {
+            dash: 'dot',
+            width: 4
+            }
+    };
+
+    var sixthTrace = {
+        x: tempo,
+        y: valoresDoPotencialSin,
+        name: 'V_sin',
+        mode: 'lines',
+        line: {
+            dash: 'dot',
+            width: 4
+            }
+    };
+
+    var layout = {
+        xaxis: {title: {text: 't (s)'}, range: [0, 5]},
+        yaxis: {title: {text: 'V (V), i (A)'}, range: [-1, 1]}
+    };
+
+    var data = [firstTrace, secondTrace, thirdTrace, fourthTrace, fifthTrace, sixthTrace];
+
+    Plotly.newPlot("grafico", data, layout);
+}
+
+function exercicioDois(){
+    const tempoUm = [0];
+    const tempoDois = [0];
+    const tempoTres = [0];
+    const omegaUm = [0.375];
+    const omegaDois = [0.375];
+    const omegaTres = [0.375];
+    const thetaUm = [0.375];
+    const thetaDois = [0.375];
+    const thetaTres = [0.375];
+    let deltaTempoUm = 0.01;
+    let deltaTempoDois = 0.001;
+    let deltaTempoTres = 0.0001;
+
+    for(let i = 1; i < 400000; i++){
+        tempoUm.push(tempoUm[i-1]+deltaTempoUm);
+        tempoDois.push(tempoDois[i-1]+deltaTempoDois);
+        tempoTres.push(tempoTres[i-1]+deltaTempoTres);
+
+        thetaUm.push(thetaUm[i-1]+deltaTempoUm*omegaUm[i-1]);
+        omegaUm.push(omegaUm[i-1]+deltaTempoUm*(-10)*thetaUm[i-1]);
+
+        thetaDois.push(thetaDois[i-1]+deltaTempoDois*omegaDois[i-1]);
+        omegaDois.push(omegaDois[i-1]+deltaTempoDois*(-10)*thetaDois[i-1]);
+
+        thetaTres.push(thetaTres[i-1]+deltaTempoTres*omegaTres[i-1]);
+        omegaTres.push(omegaTres[i-1]+deltaTempoTres*(-10)*thetaTres[i-1]);
+    }
+
+    firstTrace = {
+        x: tempoUm,
+        y: thetaUm,
+        name: '0.1 s'
+    }
+
+    secondTrace = {
+        x: tempoDois,
+        y: thetaDois,
+        name: '0.01 s'
+    }
+
+    thirdTrace = {
+        x: tempoTres,
+        y: thetaTres,
+        name: '0.001 s'
+    }
+
+    data = [firstTrace, secondTrace, thirdTrace];
+
+    var layout = {
+        xaxis: {title: {text: 't (s)'}, range: [0, 40]},
+        yaxis: {title: {text: 'theta (°)'}, range: [-0.5, 0.5]}
+    };
+
+    Plotly.newPlot("graficoDois", data, layout);
+}
+
+function exercicioTres(){
+    const tempo = [0];
+    const thetaReal = [0.375];
+    const thetaSimples = [0.375];
+    const omegaReal = [0.375];
+    const omegaSimples = [0.375];
+    const deltaTempo = 0.001;
+
+    for(let i = 1; i < 100000; i++){
+        tempo.push(tempo[i-1]+deltaTempo);
+
+        omegaReal.push(omegaReal[i-1]+deltaTempo*(-10)*Math.sin(thetaReal[i-1]));
+        thetaReal.push(thetaReal[i-1]+deltaTempo*omegaReal[i-1]);
+
+        omegaSimples.push(omegaSimples[i-1]+deltaTempo*(-10)*thetaSimples[i-1]);
+        thetaSimples.push(thetaSimples[i-1]+deltaTempo*omegaSimples[i-1]);
+    }
+
+    firstTrace = {
+        x: tempo,
+        y: thetaReal,
+        name: 'Theta real'
+    }
+
+    secondTrace = {
+        x: tempo,
+        y: thetaSimples,
+        name: 'Theta simples'
+    }
+
+    data = [firstTrace, secondTrace];
+
+    var layout = {
+        xaxis: {title: {text: 't (s)'}, range: [0, 40]},
+        yaxis: {title: {text: 'theta (°)'}, range: [-0.5, 0.5]}
+    };
+
+    Plotly.newPlot("graficoTres", data, layout);
+}
+
+</script>
+
+</body>
+
+</html>

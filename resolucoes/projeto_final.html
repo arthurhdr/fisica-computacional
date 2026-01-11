@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Final</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            background: #f0f0f0;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            text-align: center;
+            margin: 20px auto;
+            color: #333;
+        }
+        header h1 {
+            font-size: 2em;
+        }
+        section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            width: 600px;
+            margin: 20px auto;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input {
+            width: calc(100% - 20px);
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        .form-group input[type="button"] {
+            background: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .form-group input[type="button"]:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Projeto Final</h1>
+    </header>
+
+    <section>
+        <div class="form-group">
+            <label for="detecOri">Meia-distância do detector até a fonte de emissão:</label>
+            <input type="number" id="detecOri">
+        </div>
+        <div class="form-group">
+            <label for="detecRaio">Raio do detector:</label>
+            <input type="number" id="detecRaio">
+        </div>
+        <div class="form-group">
+            <label for="particulasEmitidas">Quantidade de partículas emitidas:</label>
+            <input type="number" id="particulasEmitidas">
+        </div>
+        <div class="form-group">
+            <input type="button" value="Clique para simular a emissão de partículas" onclick="atividadeFinal()">
+        </div>
+        <div id="quantidadeParticulas"></div>
+    </section>
+    
+<script>
+function atividadeFinal(){
+    const backscatter = (Z, E, theta) => {
+        const C = 0.2, D = 2.2;
+        const [b1, b2, b3, b4, b5, b6, b7, b8] = [0.94, 9.31, 0.60, 0.01, 14.0, 1.54, 1.64, 5.31];
+        E /= 1000;
+        const t1 = b1 * Math.exp(-b2 * Z ** -b3);
+        const t2 = b4 + b5 * Z ** -b6;
+        const t3 = E ** (b7 - b8 / Z);
+        const n0 = t1 / (1 + t2 * t3);
+        return C * theta ** D + n0;
+    };
+
+    const getE = () => {
+        const x = Math.random();
+        return int_ns_e.findIndex((val, j) => x >= val && x < int_ns_e[j + 1]);
+    };
+
+    const calcBx = (x, y, z) => {
+        const calcTerm = (x1, y1) => y1 + Math.sqrt((x1) ** 2 + y1 ** 2 + z ** 2);
+        const termo1 = calcTerm(x + l, y - a) / calcTerm(x + l, y + a);
+        const termo2 = calcTerm(x - l, y + a) / calcTerm(x - l, y - a);
+        return Math.sign(z) * m0c * Math.log(termo1 * termo2);
+    };
+
+    const calcBy = (x, y, z) => {
+        const calcTerm = (x1, y1) => x1 + Math.sqrt(x1 ** 2 + y1 ** 2 + z ** 2);
+        const termo1 = calcTerm(x - l, y + a) / calcTerm(x + l, y + a);
+        const termo2 = calcTerm(x + l, y - a) / calcTerm(x - l, y - a);
+        return Math.sign(z) * m0c * Math.log(termo1 * termo2);
+    };
+
+    const calcBz = (x, y, z) => {
+        const calcAtan = (x1, y1) => Math.atan((x1) * (y1) / (z * Math.sqrt(x1 ** 2 + y1 ** 2 + z ** 2)));
+        return Math.sign(z) * m0c * (
+            calcAtan(x + l, y + a) - calcAtan(x - l, y + a) -
+            calcAtan(x + l, y - a) + calcAtan(x - l, y - a)
+        );
+    };
+
+    const rot = (rIn, e, theta) => {
+        const [cosT, sinT] = [Math.cos(theta), Math.sin(theta)];
+        const [x, y, z] = rIn;
+        return e === "x" ? [x, cosT * y - sinT * z, sinT * y + cosT * z] :
+               e === "y" ? [cosT * x + sinT * z, y, -sinT * x + cosT * z] :
+                            [cosT * x - sinT * y, sinT * x + cosT * y, z];
+    };
+
+    const trans = ([x, y, z], dx, dy, dz) => [x + dx, y + dy, z + dz];
+
+    let a = parseFloat(document.getElementById("detecOri").value)/2/100; 
+    let l = 3.81/2/100; 
+    let e = 0.10/100; 
+    let r = parseFloat(document.getElementById("detecRaio").value)/100; 
+    let m0c = -0.005; 
+    let nImas = 6;
+    let thetaImas = 2*Math.PI/nImas;
+    let yMin = 0, yMax = (2*l+2*r)*Math.sin(60*Math.PI/180);
+    let xMin = -yMax/2, xMax = yMax/2;
+    let zMin = -yMax/2, zMax = yMax/2;
+    
+    let dc = yMax/15;
+    let nx = Math.ceil((xMax-xMin)/dc);
+    let ny = Math.ceil((yMax-yMin)/dc);
+    let nz = Math.ceil((zMax-zMin)/dc);
+    
+    let xSrc = 0, ySrc = 0, zSrc = -2*a, rSrc = r/5;
+    let xDet = 0, yDet = 0, zDet = 2*a,  tDet = 0.2*r, rDet = r;
+    let tBlq = 2*a, rBlq = r, xBlq = 0, yBlq = 0, zBlq = -tBlq/2;
+
+    let nEmit = parseInt(document.getElementById("particulasEmitidas").value); 
+    let foton = false; 
+    let q = -1.6e-19; 
+    let m = 9.11e-31; 
+    let cc = 3.00e8; 
+    let t, dt; 
+   
+    const B = Array.from({ length: nx + 2 }, () =>
+        Array.from({ length: ny + 2 }, () =>
+            Array.from({ length: nz + 2 }, () => [0, 0, 0, 0])
+        )
+    );
+
+    for (let i = 0; i <= nx + 1; i++) {
+      for (let j = 0; j <= ny + 1; j++) {
+        for (let k = 0; k <= nz + 1; k++) {
+          const xyzC = [xMin + i * dc, yMin + j * dc, zMin + k * dc];
+          B[i][j][k] = [0, 0, 0];
+          for (let m = 0; m < nImas; m++) {
+            const xyzI = rot(trans(rot(xyzC, "z", -m * thetaImas), -(r + l), 0, 0), "x", Math.PI / 2);
+            const bxyzI = [calcBx(xyzI[0], xyzI[1], xyzI[2]), calcBy(xyzI[0], xyzI[1], xyzI[2]), calcBz(xyzI[0], xyzI[1], xyzI[2])];
+            const bxyzC = rot(rot(bxyzI, "x", -Math.PI / 2), "z", m * thetaImas);
+            B[i][j][k][0] += bxyzC[0];
+            B[i][j][k][1] += bxyzC[1];
+            B[i][j][k][2] += bxyzC[2];
+          }
+          B[i][j][k][3] = Math.sqrt(B[i][j][k][0] ** 2 + B[i][j][k][1] ** 2 + B[i][j][k][2] ** 2);
+        }
+      }
+    }
+
+    let BmMin = Infinity, BmMax = -Infinity;
+    let BxMin = Infinity, BxMax = -Infinity;
+    let ByMin = Infinity, ByMax = -Infinity;    
+    let BzMin = Infinity, BzMax = -Infinity;    
+
+    B.flat(2).forEach(b => {
+      if (b[3] < BmMin) BmMin = b[3];
+      if (b[3] > BmMax) BmMax = b[3];
+      if (b[0] < BxMin) BxMin = b[0];
+      if (b[0] > BxMax) BxMax = b[0];
+      if (b[1] < ByMin) ByMin = b[1];
+      if (b[1] > ByMax) ByMax = b[1];
+      if (b[2] < BzMin) BzMin = b[2];
+      if (b[2] > BzMax) BzMax = b[2];
+    });
+  
+    const As = [5.3, 1.0, 0.3];
+    const p0s = [3370, 3480, 3520];
+    const sigs = [14, 10, 7];
+    const ps = Array.from({ length: 4000 }, (_, i) => i);
+    const ns_p = ps.map(p => As.reduce((sum, A, j) => sum + A * Math.exp(-((p - p0s[j]) ** 2) / (2 * sigs[j] ** 2)), 0));
+
+    ns_p.forEach((_, i) => {
+        if (i < 3150) ns_p[i] += 0.7 * Math.sin((2 * Math.PI / 6300) * ps[i]) ** 2;
+    });
+
+    const es = Array.from({ length: 800 }, (_, i) => i);
+    const ns_e = es.map(e => {
+        const p = -1630 + 200 * Math.sqrt(e);
+        return As.reduce((sum, A, j) => sum + A * Math.exp(-((p - p0s[j]) ** 2) / (2 * sigs[j] ** 2)), 0);
+    });
+
+    ns_e.forEach((_, i) => {
+        if (i >= 62 && i < 570) {
+            const p = -1630 + 200 * Math.sqrt(es[i]);
+            ns_e[i] += 0.7 * Math.sin((2 * Math.PI / 6300) * p) ** 2;
+        }
+    });
+
+    const int_ns_e = ns_e.reduce((acc, val, i) => {
+        acc.push((acc[i - 1] || 0) + val);
+        return acc;
+    }, []).map(v => v / ns_e.reduce((sum, val) => sum + val));
+
+    const getB = (x, y, z) => {
+        if (x < xMin || x > xMax || y < yMin || y > yMax || z < zMin || z > zMax) {
+            return [0, 0, 0, 0];
+        }
+
+        const i = Math.floor((x - xMin) / dc);
+        const j = Math.floor((y - yMin) / dc);
+        const k = Math.floor((z - zMin) / dc);
+
+        const xd = (x - (xMin + i * dc)) / dc;
+        const yd = (y - (yMin + j * dc)) / dc;
+        const zd = (z - (zMin + k * dc)) / dc;
+
+        const interpolate = (a, b, t) => a * (1 - t) + b * t;
+
+        const gxyz = Array.from({ length: 3 }, (_, c) => {
+            const gx11 = interpolate(B[i][j][k][c], B[i + 1][j][k][c], xd);
+            const gx12 = interpolate(B[i][j][k + 1][c], B[i + 1][j][k + 1][c], xd);
+            const gx21 = interpolate(B[i][j + 1][k][c], B[i + 1][j + 1][k][c], xd);
+            const gx22 = interpolate(B[i][j + 1][k + 1][c], B[i + 1][j + 1][k + 1][c], xd);
+
+            const gxy1 = interpolate(gx11, gx21, yd);
+            const gxy2 = interpolate(gx12, gx22, yd);
+
+            return interpolate(gxy1, gxy2, zd);
+        });
+
+        gxyz[3] = Math.sqrt(gxyz.reduce((acc, val) => acc + val ** 2, 0));
+        return gxyz;
+    };
+
+    const isInside = (x, y, z) => (x > xMin && x < xMax && y > yMin && y < yMax && z > 2 * zMin && z < 2 * zMax);
+
+    const isBlocked = (x, y, z) => (z > zBlq && z < (zBlq + tBlq) && Math.sqrt(x ** 2 + y ** 2) < rBlq);
+
+    const isDetected = (x, y, z) => (z > zDet && z < (zDet + 0.2 * 0.0508) && Math.sqrt(x ** 2 + y ** 2) < rDet);
+
+    
+    const Ex = Array.from({ length: 800 }, (_, i) => i);
+    const E0s = Array(800).fill(0);
+    const EDets = Array(800).fill(0);
+    const ERegs = Array(800).fill(0);
+    
+    for (let i = 0; i < nEmit; i++) {
+        const theta = Math.acos(1 - 2 * Math.random());
+        if (theta > Math.PI / 2) continue;
+        const phi = Math.PI / 3 + Math.PI / 3 * Math.random();
+        let [x, y, z] = [xSrc, ySrc, zSrc];
+        const E0 = getE(); // keV
+        E0s[Math.floor(E0)]++;
+        const gamma = 1 + (E0 / 511);
+        const v0 = Math.sqrt(1 - 1 / gamma ** 2) * cc;
+        let [vx, vy, vz] = [v0 * Math.sin(theta) * Math.cos(phi), v0 * Math.sin(theta) * Math.sin(phi), v0 * Math.cos(theta)];
+        let t = 0, dt = 0.0001 / v0, cnt = 0;
+    
+        do {
+            [x, y, z] = [x + vx * dt, y + vy * dt, z + vz * dt];
+            const B = foton ? [0, 0, 0, 0] : getB(x, y, z);
+            const ax = q / m * (vy * B[2] - vz * B[1]);
+            const ay = q / m * (vz * B[0] - vx * B[2]);
+            const az = q / m * (vx * B[1] - vy * B[0]);
+            [vx, vy, vz] = [vx + ax * dt, vy + ay * dt, vz + az * dt];
+        } while (isInside(x, y, z) && cnt++ < 10000 && !isBlocked(x, y, z) && !isDetected(x, y, z));
+    
+        if (isDetected(x, y, z)) {
+            EDets[Math.floor(E0)]++;
+            const thetaHit = Math.atan2(Math.sqrt(vx ** 2 + vy ** 2), vz);
+            if (Math.random() < backscatter(32, E0 / 1000, Math.abs(thetaHit))) continue;
+            ERegs[Math.floor(E0)]++;
+        }
+    }
+
+    const N = 20;
+    const ExN = Array.from({ length: Ex.length / N }, (_, i) => N * i);
+    const E0sN = Array(ExN.length).fill(0);
+    const EDetsN = Array(ExN.length).fill(0);
+    const ERegsN = Array(ExN.length).fill(0);
+    const TsN = Array(ExN.length).fill(0);
+
+    Ex.forEach((_, i) => {
+        const index = Math.floor(i / N);
+        E0sN[index] += E0s[i];
+        EDetsN[index] += EDets[i];
+        ERegsN[index] += ERegs[i];
+    });
+
+    ExN.forEach((_, i) => {
+        TsN[i] = ERegsN[i] / E0sN[i] * 100;
+    });
+    
+    let data = [
+        { x: ExN, y: E0sN, mode: "markers+lines", marker: { size: 4 }, name: "Emt" },
+        { x: ExN, y: EDetsN, mode: "markers+lines", marker: { size: 4 }, name: "Det"  },
+        { x: ExN, y: ERegsN, mode: "markers+lines", marker: { size: 4 }, name: "Reg"  },
+        { x: ExN, y: TsN, mode: "markers+lines", marker: { size: 4 }, name: "T(%)"  },
+    ];
+    
+    let layout = {
+        legend: { x: 0.5, xanchor: "center", y: 1.1, orientation: "h", width: 400, font: { size: 10} },
+        xaxis: { title: "Energia (keV)", range: [0,800] },
+        yaxis: { title: "Contagem", type: "log" }
+    }
+    
+    Plotly.newPlot("quantidadeParticulas",data,layout);
+}
+</script>
+
+</body>
+
+</html>

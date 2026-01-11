@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<style>
+
+body{
+    background: rgb(33, 4, 251);
+        
+    }
+    header{
+        color:black;
+        text-align:center;
+    }
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:500px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+    }
+    footer{
+        font-style:italic;
+        text-align:center;
+    }
+    
+</style>
+
+<head style="text-align: center;">
+
+<title>Atividade 4</title>
+     
+</head>   
+    <body>
+    <h1><u>Atividade 4</u></h1>
+    <h2>Exercício 1</h2>
+    
+<section>
+    <p>Digite t inicial:</p>
+
+	<input type="number" id="tinicial" value="0" ><br>
+	<br>
+	<p>Digite t final:</p>
+
+	<input type="number" id="tfinal" value="4"><br>
+	<br>
+	
+	<p>Digite quantos valores serão calculados:</p>
+
+	<input type="number" id="passot" value="10"><br>
+	<br>
+	<input type="button" value="Gerar gráfico da posição por tempo" onClick="graficoUm()">
+	<br>
+
+	<div id="grafico"></div>
+</section>
+
+<br> 
+
+<section>
+
+    <h2>Exercício 2</h2>
+
+    <input type="button" value="Gerar" onClick="graficoDois()">
+    <br>
+
+    <div id="graficoDois"></div>
+
+</section>
+
+<br>
+
+<section>
+    <h2>Exercício 3</h2>
+	<p>Escreva o x inicial:</p>
+	<input type="text" id="xinicialo" value="-1">
+	<p>Escreva o x final:</p>
+	<input type="text" id="xfinalo" value="1">
+	<p>Escreva o a quantidade de termos:</p>
+	<input type="text" id="no" value="100">
+	<br>
+	<br>
+	<input type="button" value="Gerar onda" onClick="gerarOnda()">
+	<br>
+	<div id="graficoOnda"></div>
+</section>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>
+
+function graficoUm(){
+
+    let t1 = 0.4;
+    let t2 = 1.3;
+    let t3 = 2.6;
+
+    let x1 =16;
+    let x2 =20;
+    let x3 =24;
+    let y1 = 13;
+    let y2 = 20;
+    let y3 = 19;
+
+    let tinicial = parseFloat(document.getElementById('tinicial').value);
+    let tfinal = parseFloat(document.getElementById('tfinal').value);
+    let n = document.getElementById('passot').value;
+    let intervalot = parseFloat((tfinal-tinicial)/n);
+
+    let delta = (t1-t2)*(t1-t3)*(t2-t3);
+    let vtrem = (x2-x1)/(t2-t1);
+    let at = (t3*(y2-y1)+t2*(y1-y3)+t1*(y3-y2))/delta;
+    let bt = (t1**(2)*(y2-y3)+t3**(2)*(y1-y2)+t2**(2)*(y3-y1))/delta;
+    let ct = (t2**(2)*(t3*y1-y3*t1)+t2**(2)*(t1**(2)*y3-t3**(2)*y1)+t1*t3*(t3-t1)*y2)/delta;
+
+    let listaty = [];
+    let listat = [];
+    let listax=[];
+    
+    
+    for (let i=tinicial; i<tfinal;i+=intervalot){
+        let y = 0
+        y = at*((i)**2)+bt*(i)+ct
+        
+        listat.push(i)
+        listaty.push(y)
+    }
+    
+    for (let i=tinicial; i<tfinal;i+=intervalot){
+        let x = 0
+        x = vtrem*i
+        
+        listat.push(i)
+        listax.push(x)
+    }
+    let grafico = document.getElementById('grafico');
+    let dados = [
+        { 
+            x: listat, 
+            y: listaty,
+             name: "Altura (y)",
+             mode: 'lines' 
+        },	
+        { 
+            x: listat, 
+            y: listax,
+             name: "Posição (x)",
+             mode: 'lines' 
+        }	 
+    ];
+    let layout = {
+        margin: { t: 25, b:50 },
+        xaxis: { title: '<i>t</i>' , tickformat: '0.2f' },
+        yaxis: { title: '<i>(y,x)</i>', tickformat: '0.2f' } 
+    };
+
+    Plotly.newPlot(grafico,dados,layout)
+}
+
+function graficoDois(){
+
+    let sensor1 = [0.894, 0.934, 0.884, 0.891, 0.912, 0.930, 0.915, 0.928, 0.952, 0.925, 0.881, 0.864, 0.875, 0.895, 0.909, 0.913, 0.968, 0.896, 0.911, 0.911];
+    let sensor2 = [0.758, 0.798, 0.796, 0.739, 0.779, 0.782, 0.748, 0.786, 0.756, 0.782, 0.758, 0.722, 0.778, 0.739, 0.775, 0.750, 0.758, 0.738, 0.751, 0.780];
+    let sensor3 = [0.675, 0.731, 0.723, 0.631, 0.648, 0.723, 0.708, 0.670, 0.671, 0.656, 0.665, 0.659, 0.667, 0.669, 0.678, 0.669, 0.667, 0.656, 0.687, 0.675,];
+    let sensor4 = [ 0.634, 0.684, 0.665, 0.606, 0.609, 0.673, 0.660, 0.632, 0.649, 0.602, 0.591, 0.611, 0.628, 0.626, 0.628, 0.602, 0.624, 0.643, 0.615, 0.609];
+
+    let n = [];
+    for (let i=0;i<sensor1.length;i++){
+        n.push(i+1);
+    }
+
+    let soma1 = 0;
+
+    for (i in sensor1){
+        soma1+= sensor1[i];
+    }
+    let media1 = soma1/sensor1.length;
+    let soma2 = 0;
+
+    for (i in sensor2){
+        soma2+= sensor2[i];
+    }
+    let media2 = soma2/sensor2.length;
+
+    let soma3 = 0;
+
+    for (i in sensor3){
+        soma3+= sensor3[i];
+    }
+    let media3 = soma3/sensor3.length;
+    let soma4 = 0;
+
+    for (i in sensor4){
+        soma4+= sensor4[i];
+    }
+    let media4 = soma4/sensor4.length
+
+    let listamedia1=[];
+    for (let i=0;i<n.length;i++){
+        listamedia1.push(media1);
+    }
+    let listamedia2=[];
+    for (let i=0;i<n.length;i++){
+        listamedia2.push(media2);
+    }
+    let listamedia3=[];
+    for (let i=0;i<n.length;i++){
+        listamedia3.push(media3);
+    }
+    let listamedia4=[]
+    for (let i=0;i<n.length;i++){
+        listamedia4.push(media4);
+    }
+
+    let graficoDois = document.getElementById('graficoDois');
+    let dados = [
+        { 
+            x: n, 
+            y: sensor1,
+             name: "Sensor1",
+             mode: 'markers' 
+        },	
+        { 
+            x: n, 
+            y: sensor2,
+             name: "Sensor2",
+             mode: 'markers' 
+        },	
+        { 
+            x: n, 
+            y: sensor3,
+             name: "Sensor3",
+             mode: 'markers' 
+        },	
+        { 
+            x: n, 
+            y: sensor4,
+             name: "Sensor4",
+             mode: 'markers' 
+        },	
+        { 
+            x: n, 
+            y: listamedia1,
+             name: "Média 1",
+             mode: 'lines' 
+        },	
+        { 
+            x: n, 
+            y: listamedia2,
+             name: "Média 2",
+             mode: 'lines' 
+        },	
+        { 
+            x: n, 
+            y: listamedia3,
+             name: "Média 3",
+             mode: 'lines' 
+        },	
+        { 
+            x: n, 
+            y: listamedia4,
+             name: "Média 4",
+             mode: 'lines' 
+        },	
+             
+        ];
+        var layout = {
+            margin: { t: 25, b:50 },
+            xaxis: { title: '<i>t</i>' , tickformat: '0.2f' },
+            yaxis: { title: '<i>(y,x)</i>', tickformat: '0.2f' } 
+        };
+
+    Plotly.newPlot(graficoDois,dados,layout);
+}
+
+function gerarOnda(){
+    let ks = [5,6,7,8,9,10,11,12,13,14,15];
+    let as = [0.5,0.6,0.7,0.8,0.9,1.0,0.9,0.8,0.7,0.6,0.5];
+
+    let xinicial = parseFloat(document.getElementById("xinicialo").value);
+    let xfinal = parseFloat(document.getElementById("xfinalo").value);
+    let n = parseInt(document.getElementById("no").value);
+    let intervalo = (xfinal-xinicial)/n;
+
+    let listay = [];
+    let listax = [];
+
+    for (let i=xinicial; i<xfinal;i+=intervalo){
+        let soma=0
+        for(let j=0; j<ks.length;j++){
+            soma+=as[j]*Math.cos(ks[j]*i)
+            
+        }
+        listax.push(i)
+        listay.push(soma)
+    }
+
+    let grafico = document.getElementById('graficoonda');
+    let dados = [
+        { 
+            x: listax, 
+            y: listay,
+            name: "Pacote de onda",
+            mode: 'lines' 
+        }	 
+    ]
+
+
+    for (let coef=0; coef<ks.length; coef++){
+        
+        let listaa=[]
+        let listaonda=[]
+        let onda=0
+            for (let a=xinicial; a<xfinal;a+=intervalo){
+            onda=as[coef]*Math.cos(ks[coef]*a)
+            listaa.push(a)
+            listaonda.push(onda)
+        }
+        
+        
+
+
+        dados.push({ 
+            x: listaa, 
+            y: listaonda,
+            name: `Onda ${coef}`,
+            mode: 'lines'})
+        
+    }
+
+    let layout = {
+        margin: { t: 25, b:50 },
+        xaxis: { title: '<i>x</i>' , tickformat: '0.2f' },
+        yaxis: { title: '<i>y</i>', tickformat: '0.2f' } 
+    };
+
+    Plotly.newPlot(graficoOnda,dados,layout)
+
+}
+</script>
+</body>
+
+</html>

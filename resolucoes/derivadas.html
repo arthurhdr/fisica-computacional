@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Derivadas</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    list-container {
+      font-family: Arial, sans-serif;
+      padding: 10px;
+    }
+    list-container div {
+      margin-bottom: 10px;
+      display: flex; /* Align the items in a row */
+    }
+    list-container span {
+      display: inline-block;
+    }
+    body{
+        background: rgb(72, 162, 241);
+        font-family:sans-serif;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>DERIVADAS</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Exercício 1</h2>
+    <input type="button" value="Clique para gerar a tabela de dados" onclick="exercicioUm()">
+    <div id="garfico"></div>
+    <div id="tabela"></div>
+</section>
+<br>
+<section>
+    <h2>Exercício 2</h2>
+    <input type="button" value="Clique para gerar o gráfico e os valores de Eab" onclick="exercicioDois()">
+    <div id="graficoDois"></div>
+    <div id="dadosEAB"></div>
+</section>
+<br>
+<section>
+    <h2>Exercicio 3</h2>
+    <input type="button" value="Clique para gerar os valores de Ex, Ey e do môdulo" onclick="exercicioTres()">
+    <div id="dadosEX"></div>
+    <div id="dadosEY"></div>
+    <div id="modulos"></div>
+</section>
+
+<script>
+function exercicioUm(){
+    const x = [0.00, 0.63, 1.26, 1.88, 2.51, 3.14, 3.77, 4.4, 5.03, 5.65, 6.28];
+    const V = [0, 0.59, 0.95, 0.95, 0.59, 0, -0.59, -0.95, -0.95, -0.59, 0];
+    const listaDerivadasCentrais = [];
+    const listaDerivadasAtras = [];
+    const listaDerivadasFrente = [];
+    let h = 0;
+    let derivadacentral = 0;
+
+    for(let i = 0; i < V.length; i++){
+        if(i == 0){
+            listaDerivadasFrente.push(-(V[i+1] - V[i])/(Math.abs([i+1]-x[i])));
+            listaDerivadasAtras.push(-1);
+            listaDerivadasCentrais.push(-1);
+        }
+        else if(i == V.length-1){
+            listaDerivadasAtras.push(-(V[i]-V[i-1])/(Math.abs(x[i-1]-x[i])));
+            listaDerivadasFrente.push(-1);
+            listaDerivadasCentrais.push(-1);
+        }
+        else{
+            listaDerivadasFrente.push(-(V[i+1] - V[i])/(Math.abs(x[i+1]-x[i])));
+            listaDerivadasAtras.push(-(V[i]-V[i-1])/(Math.abs(x[i+1]-x[i])));
+            listaDerivadasCentrais.push(-(V[i+1]-V[i-1])/(Math.abs(2*(x[i+1]-x[i]))));
+        }
+    }
+
+    txtX = "";
+    txtV = "";
+    txtEBW = "";
+    txtEFW = "";
+    txtECE = "";
+
+    for(let i = 0; i < V.length; i++){
+        if(i == 0){
+            txtX += x[i] + " | ";
+            txtV += V[i] + " | "; "_" + " | "
+            txtEFW += listaDerivadasFrente[i] + " | ";
+            txtEBW +=  "_" + " | ";
+            txtECE += "_" + " | "
+        }
+
+        else if(i == V.length-1){ 
+            txtX += x[i] + " | ";
+            txtV += V[i] + " | ";
+            txtEBW += listaDerivadasAtras[i] + " | ";
+            txtECE += "_" + " | "; 
+            txtEFW += "_" + " | ";
+        }
+        else{
+            txtX += x[i] + " | ";
+            txtV += V[i] + " | ";
+            txtEFW += listaDerivadasFrente[i] + " | ";
+            txtEBW += listaDerivadasAtras[i] + " | ";
+            txtECE += listaDerivadasFrente[i] + " | ";
+        }
+    }
+
+    document.getElementById("tabela").innerHTML = "x:  " + txtX + "<br>" + "V:  " + txtV + "<br>" +  "Efw:  " + txtEFW + "<br>" 
+    + "Ebw:  " + txtEBW + "<br>" + "Ece:  " + txtECE;
+
+    var firstTrace = {
+        x: x,
+        y: listaDerivadasAtras,
+        type: 'scatter',
+        name: "Ebw"
+    }
+
+    var secondTrace = {
+        x: x,
+        y: listaDerivadasFrente,
+        type: 'scatter',
+        name: "Efw"
+    }
+
+    var thirdTrace = {
+        x: x,
+        y: listaDerivadasCentrais,
+        type: 'scatter',
+        name: "Ece"
+    }
+
+    var fourthTrace = {
+        x: x,
+        y: V,
+        type: 'scatter',
+        name: "V"
+    }
+
+    data = [firstTrace, secondTrace, thirdTrace, fourthTrace];
+
+    Plotly.newPlot("garfico", data);
+}
+
+function teste(){
+    const x = [0.00, 0.63, 1.26, 1.88, 2.51, 3.14, 3.77, 4.4, 5.03, 5.65, 6.28];
+    const V = [0, 0.59, 0.95, 0.95, 0.59, 0, -0.59, -0.95, -0.95, -0.59, 0];
+    const listaDerivadasCentrais = [];
+
+    for(let i = 0; i < V.length; i++){
+        if(i == 0 || i == V.length-1){
+            listaDerivadasCentrais.push(-1);
+        }
+        else{
+            listaDerivadasCentrais.push(-(V[i+1]-V[i-1])/(Math.abs(2*(x[i+1]-x[i]))));
+        }
+    }
+
+    return listaDerivadasCentrais;
+}
+
+function exercicioDois(){
+    const x = [0.00, 0.63, 1.26, 1.88, 2.51, 3.14, 3.77, 4.4, 5.03, 5.65, 6.28];
+    const V = [0, 0.59, 0.95, 0.95, 0.59, 0, -0.59, -0.95, -0.95, -0.59, 0];
+    let h = Math.abs(x[2]-x[1]);
+    const listaDerivadas = teste();
+
+    const derivadaDeV = [];
+
+    for(let j = 0; j < listaDerivadas.length; j++){
+        if(j != listaDerivadas.lenght-1){
+            derivadaDeV.push(listaDerivadas[j]);
+            derivadaDeV.push((listaDerivadas[j]+listaDerivadas[j+1])/2);
+        }
+        else {
+            derivadaDeV.push(listaDerivadas[-1]);
+        }
+    }
+
+    const novoX = [];
+
+    for(let j = 0; j < x.length; j++){
+        if(j != listaDerivadas.lenght-1){
+            novoX.push(x[j]);
+            novoX.push((x[j]+x[j+1])/2);
+        }
+        else {
+            novoX.push(x[j]);
+        }
+        
+    }
+    
+    var fifthTrace = {
+        x: novoX, 
+        y: derivadaDeV,
+        type: 'scatter',
+        name: 'Eab'
+    }
+
+    var sixthTrace = {
+        x: x,
+        y: V,
+        type: 'scatter',
+        name: "V"
+    }
+
+    let char = "Eab: ";
+    for(let k = 0; k < derivadaDeV.length -1; k++){
+        char += derivadaDeV[k] + " | ";
+    }
+
+    document.getElementById("dadosEAB").innerHTML = char;
+
+    data = [fifthTrace, sixthTrace];
+
+    Plotly.newPlot("graficoDois", data);
+}
+
+function exercicioTres(){
+    const x = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21];
+
+    const coordenadas = [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                        [0, 11, 25, 43, 48, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 48, 44, 27, 15, 6, 0],
+                        [0, 19, 46, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 50, 26, 11, 0],
+                        [0, 19, 41, 67, 77, 81, 84, 85, 86, 86, 86, 86, 85, 84, 82, 78, 69, 46, 27, 12, 0],
+                        [0, 16, 33, 49, 59, 65, 68, 71, 72, 72, 72, 72, 71, 69, 66, 61, 52, 38, 24, 12, 0],
+                        [0, 13, 25, 37, 45, 51, 55, 57, 59, 59, 59, 59, 58, 56, 52, 47, 40, 31, 20, 10, 0],
+                        [0, 10, 19, 27, 34, 39, 42, 45, 46, 47, 47, 47, 45, 43, 41, 36, 31, 24, 16, 8, 0],
+                        [0, 7, 14, 20, 25, 28, 31, 33, 34, 35, 35, 35, 34, 32, 30, 27, 22, 17, 12, 6, 0],
+                        [0, 5, 9, 13, 16, 19, 21, 22, 23, 24, 24, 24, 23, 22, 20, 18, 15, 12, 8, 4, 0],
+                        [0, 2, 5, 7, 9, 10, 11, 12, 13, 13, 13, 13, 12, 12, 11, 9, 8, 6, 4, 2, 0],
+                        [0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0],
+                        [0, -2, -3, -5, -6, -7, -8, -8, -9, -9, -9, -9, -9, -8, -8, -7, -6, -4, -3, -2, 0],
+                        [0, -4, -8, -11, -14, -16, -18, -19, -20, -20, -20, -20, -19, -18, -17, -15, -13, -10, -7, -3, 0],
+                        [0, -6, -12, -18, -22, -26, -28, -30, -31, -32, -32, -32, -31, -29, -27, -24, -20, -16, -11, -5, 0],
+                        [0, -9, -18, -26, -32, -37, -40, -42, -44, -44, -44, -44, -43, -41, -38, -34, -29, -22, -15, -8, 0],
+                        [0, -12, -25, -36, -44, -49, -53, -55, -57, -57, -57, -57, -56, -54, -51, -46, -39, -30, -20, -10, 0],
+                        [0, -16, -32, -48, -58, -64, -67, -69, -70, -71, -71, -71, -70, -68, -65, -60, -51, -38, -24, -11, 0],
+                        [0, -19, -41, -66, -76, -81, -83, -84, -85, -85, -85, -85, -85, -84, -82, -78, -69, -46, -27, -12, 0],
+                        [0, -19, -46, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -100, -50, -26, -11, 0],
+                        [0, -11, -25, -43, -48, -50, -50, -50, -50, -50, -50, -50, -50, -50, -50, -48, -44, -27, -15, -6, 0],
+                        [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]];
+    
+    const Ex = [];
+    const Ey = [];
+    const modulo = [];
+    
+    for(let i = 0; i < coordenadas.length; i++){
+        const V = coordenadas[i];
+        const tempX = [];
+        if(i != 0 && i != coordenadas.length -1){
+            for(let j = 1; j < coordenadas[i].length-1; j++){
+                tempX.push((V[j+1]-V[j-1])/(Math.abs(2*(x[j+1]-x[j]))));
+            }
+            Ex.push(tempX);
+        }
+    }
+    
+    for(let i = 1; i < coordenadas.length-1; i++){
+        const tempY = [];
+        const V = coordenadas;
+        if(i != 0 && i != coordenadas.length -1){
+            for(let j = 0; j < coordenadas.length; j++){
+                tempY.push((V[i+1][j]-V[i-1][j])/(Math.abs(2*(x[j+1]-x[j]))));
+            }
+            tempY.shift();
+            tempY.pop();
+            Ey.push(tempY);
+        }
+    }
+
+    for(let i = 0; i < Ex.length; i++){
+        let tempMod = [];
+        for(let j = 0; j < Ex.length; j++){
+            tempMod.push(Math.round(Math.sqrt(Ex[i][j]**2+Ey[i][j]**2)));
+        }
+        modulo.push(tempMod);
+    }
+
+    var strEX = "<h2>Dados de Ex: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+
+    for (var i=0;i<Ex.length;i++) {
+        strEX += "<tr style='height:25px'>";
+        for (var j=0;j<Ex.length;j++) {
+            strEX += "<td>" + Ex[i][j] + "</td>";
+        }
+        strEX += "</tr>";
+    }
+    strEX += "</table>";
+    document.getElementById("dadosEX").innerHTML = strEX;
+
+    var strEY = "<h2>Dados de Ey: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+
+    for (var i=0;i<Ey.length;i++) {
+	    strEY += "<tr style='height:25px'>";
+	    for (var j=0;j<Ey.length;j++) {
+		    strEY += "<td>" + Ey[i][j] + "</td>";
+	    }
+	    strEY += "</tr>";
+    }
+    strEY += "</table>";
+    document.getElementById("dadosEY").innerHTML = strEY;
+
+    var strMod = "<h2>Dados dos módulos: </h2> <table border=0 cellspacing=10 align=center width=50%>";
+
+    for (var i=0;i<modulo.length;i++) {
+        strMod += "<tr style='height:25px'>";
+        for (var j=0;j<modulo.length;j++) {
+            strMod += "<td>" + modulo[i][j] + "</td>";
+        }
+        strMod += "</tr>";
+    }
+    strMod += "</table>";
+    document.getElementById("modulos").innerHTML = strMod;
+
+}
+    
+
+</script>
+
+</body>
+
+</html>

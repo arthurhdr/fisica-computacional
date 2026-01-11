@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números aleatórios não uniformes 3</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    body{
+    background: rgb(72, 162, 241);
+    font-family:sans-serif;
+    
+
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:500px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Números aleatórios não uniformes 3</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Valores de theta aleatórios</h2>
+    Digite a quantidade de valores entre 0° e 90°: <br>
+    <input type="number" id="quantidadeTheta"><br>
+    Digite a quantidade de valores aleatórios gerados: <br>
+    <input type="number" id="quantidadeValores"><br>
+    <input type="button" value="Clique para gerar o valor" onclick="gerarGrafico()">
+    <div id="grafico"></div>
+</section>
+
+<script>
+function fda(theta){
+    return (4/Math.PI)*(0.25*Math.sin(2*theta)+theta/2);
+}
+
+
+function findThetaAThetaB(lista, x){
+    let thetas = [];
+    for(let i = 0; i < lista.length; i++){
+        if(lista[i] > x && lista[i-1] < x){
+            thetas.push(lista[i-1], lista[i]);
+            break;
+        }
+    }
+    return thetas;
+}
+
+function radianToDegree(radian){
+    return radian*(180/Math.PI);
+}
+
+function degreeToRadian(degree){
+    return degree*(Math.PI/180);
+}
+
+function gerarGrafico(){
+    N = parseInt(document.getElementById("quantidadeValores").value);
+    valoresDeThetas = parseInt(document.getElementById("quantidadeTheta").value) - 1;
+
+    const thetas = [];
+    const angulos = [];
+
+    for(let i = 0; i <= 90; i += 90/valoresDeThetas){
+        angulos.push(i);
+        thetas.push(fda(degreeToRadian(i)));
+    }
+
+    const thetasAleatorios = [];
+
+    for(let i = 0; i < N; i++){
+        let x = Math.random();
+        let thetaAThetaB = [];
+        let thetaAleatorio = 0;
+
+        if(thetas.includes(x)){
+            thetasAleatorios.push(angulos[thetas.indexOf(x)]);
+            continue;
+        } else{
+            thetaAThetaB = findThetaAThetaB(thetas, x);
+        }
+        let A = thetaAThetaB[0];
+        let B = thetaAThetaB[1];
+        
+        thetaAleatorio += angulos[thetas.indexOf(A)] + ((angulos[thetas.indexOf(B)] - angulos[thetas.indexOf(A)])/(B-A))*(x-A);
+        thetasAleatorios.push(thetaAleatorio);
+    }
+
+    dados = {
+        x: thetasAleatorios,
+        type: 'histogram',
+    }
+
+    layout = {
+        xaxis: {title: "θ (graus)", dtick: 10},
+        yaxis: {title: "dN/dθ"}
+    }
+    data = [dados]
+    Plotly.newPlot("grafico", data, layout);
+}
+</script>
+
+</body>
+
+</html>

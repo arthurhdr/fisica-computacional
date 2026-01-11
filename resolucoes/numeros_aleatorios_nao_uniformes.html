@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<htl lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Números aleatórios não uniformes</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    body{
+    background: rgb(0, 78, 19);
+    font-family:sans-serif;
+    
+
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:500px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1>Números aleatórios não uniformes</h1>
+</header>
+
+<body>
+
+<section>
+    <h2>Distribuição de valores aleatórios</h2>
+    Quantidade de valores gerados:
+    <input type="number" min="0" step="1" id="quantidade"><br>
+    <input type="button" value="Clique para gerar os números aleatórios" onclick="geraGraficos()">
+    <div id="grafico1"></div>
+    <div id="grafico2"></div>
+    <div id="grafico3"></div>
+    <div id="grafico4"></div>
+    <div id="grafico5"></div>
+</section>
+
+<script>
+function geraGraficos(){
+    let n = parseInt(document.getElementById("quantidade").value);
+    const valores = [];
+
+    for(let i = 0; i < n; i++){
+        valores.push(Math.random());
+    }
+    
+    var trace = {
+    x: valores,
+    type: 'histogram',
+    xbins: {
+    end: 1.0, 
+    size: 0.01, 
+    start: 0.0
+    }
+    };
+
+    var data = [trace];
+
+    Plotly.newPlot('grafico1', data);
+
+    const valoresRaiz = [];
+
+    for(let i = 0; i < n; i++){
+        valoresRaiz.push(Math.sqrt(valores[i]))
+    }
+
+    var raiz = {
+    x: valoresRaiz,
+    type: 'histogram',
+    xbins: {
+    end: 1.0, 
+    size: 0.01, 
+    start: 0.0
+    }
+    };
+
+    var data = [raiz];
+
+    Plotly.newPlot('grafico2', data);
+
+    const valoresCos = [];
+
+    for(let i = 0; i < n; i++){
+        valoresCos.push(Math.asin(valores[i])*(180/Math.PI));
+    }
+    var cosZeroANoventa = {
+    x: valoresCos,
+    type: 'histogram',
+    xbins: {
+    end: 90.0, 
+    size: 1.0, 
+    start: 0.0
+    }
+    };
+    
+
+    var data = [cosZeroANoventa];
+
+    Plotly.newPlot('grafico3', data);
+
+    const valoresCosNovos = [];
+
+    for(let i = 0; i < n; i++){
+        valoresCosNovos.push(Math.asin(Math.random() * (1 + 1) -1)*(180/Math.PI));
+    }
+    
+    var cosMenosNoventaANoventa = {
+    x: valoresCosNovos,
+    type: 'histogram',
+    xbins: {
+    end: 90.0, 
+    size: 2.0, 
+    start: -90.0
+    }
+    };
+
+    var data = [cosMenosNoventaANoventa];
+
+    Plotly.newPlot('grafico4', data);
+
+    let valoresSin = [];
+    
+    for(let i = 0; i < n; i++){
+        valoresSin.push(Math.acos(valores[i])*(180/Math.PI));
+    }
+
+    var sinValues = {
+    x: valoresSin,
+    type: 'histogram',
+    xbins: {
+    end: 90.0, 
+    size: 1.0, 
+    start: 0.0
+    }
+    };
+
+    var data = [sinValues];
+
+    Plotly.newPlot('grafico5', data);
+}
+    
+    
+</script>
+
+</body>
+
+</html>

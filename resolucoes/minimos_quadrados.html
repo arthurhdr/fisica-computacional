@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ajuste de retas por mínimos quadrados</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    body{
+    background: rgb(72, 162, 241);
+    font-family:sans-serif;
+    
+
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:500px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+<header>
+<h1></h1>
+</header>
+
+<body>
+
+<section>
+    <h2></h2>
+    Insira os valores experimentais de x:<br>
+    <input type="text" id="valoresExperimentaisDeX"><br>
+    Insira os valores experimentais de y:<br>
+    <input type="text" id="valoresExperimentaisDeY"><br>
+    <input type="button" value="Gerar gráfico de análise experimental" onclick="gerarDados()">
+    <div id="grafico"></div>
+    <div style="text-align: center;" id="dados"></div>
+</section>    
+
+<script>
+function mediaEntreValores(lista){
+    let somaDosValores = 0;
+    for(let i = 0; i < lista.length; i++){
+        somaDosValores += lista[i];
+    }
+
+    return somaDosValores/lista.length;
+}
+
+function desvioPadrao(lista){
+    let desvioPadrao = 0; 
+    let N = lista.length;
+    let mediaDeX = mediaEntreValores(lista);
+    for(let i = 0; i < N; i++){
+        desvioPadrao +=  (lista[i] - mediaDeX)**2
+        console.log(desvioPadrao);
+    }
+    
+    desvioPadrao = Math.sqrt((desvioPadrao)/(N-1));
+    console.log(mediaDeX, desvioPadrao, "AQUI");
+    return desvioPadrao;
+}
+
+function S(lista){
+    let S = 0;
+    for(let i = 0; i < lista.length; i++){
+        S += 1;
+    }
+    return S;
+}
+
+function Sx(lista){
+    let Sx = 0;
+    for(let i = 0; i < lista.length; i++){
+        Sx += lista[i];
+    }
+
+    return Sx;
+}
+
+function Sy(lista){
+    let Sy = 0;
+    for(let i = 0; i < lista.length; i++){
+        Sy += lista[i];
+    }
+
+    return Sy;
+}
+
+function SxAoQuadrado(lista){
+    let SxQuadrado = 0;
+    for(let i = 0; i < lista.length; i++){
+        SxQuadrado += lista[i]**2;
+    }
+
+    return SxQuadrado;
+}
+
+function SyAoQuadrado(lista){
+    let SyQuadrado = 0;
+    for(let i = 0; i < lista.length; i++){
+        SyQuadrado += lista[i]**2;
+    }
+
+    return SyQuadrado;
+}
+
+function Sxy(listaY, listaX){
+    let Sxy = 0;
+    for(let i = 0; i < listaX.length; i++){
+        Sxy += listaY[i]*listaX[i];
+    }
+
+    return Sxy;
+}
+
+function gerarDados(){
+    let inputDeX = document.getElementById("valoresExperimentaisDeX").value;
+    let inputDeY = document.getElementById("valoresExperimentaisDeY").value;
+    inputDeY = inputDeY.split(",");
+    console.log(inputDeY)
+    inputDeX = inputDeX.split(",");
+    const valoresDeX = [];
+    const valoresDeY = [];
+
+    for(let i = 0; i < inputDeX.length; i++){
+	    valoresDeX.push(parseFloat(inputDeX[i]));
+        console.log(valoresDeX);
+    }
+
+    for(let i = 0; i < inputDeY.length; i++){
+	    valoresDeY.push(parseFloat(inputDeY[i]));
+        console.log(valoresDeY);
+    }
+    
+
+    if(valoresDeX.length != valoresDeY.length){
+        alert("ATENÇÃO, AS LISTAS DEVEM POSSUIR O MESMO TAMANHO")
+    } else{
+        let s =  S(valoresDeX);
+        let sx = Sx(valoresDeX);
+        let sy = Sy(valoresDeY);
+        let SxQuadrado = SxAoQuadrado(valoresDeX);
+        let SyQuadrado = SyAoQuadrado(valoresDeY);
+        let sxy = Sxy(valoresDeY, valoresDeX);
+        let N = valoresDeX.length;
+
+        
+
+        let A = (sy*SxQuadrado-sx*sxy)/(s*SxQuadrado - sx**2) 
+        let B = (s*sxy - sx*sy)/(s*SxQuadrado - sx**2);
+        let R = (N*sxy-sx*sy)/(Math.sqrt((N*SxQuadrado-sx**2)*(N*SyQuadrado-sy**2)));
+
+        let retaY = [];
+
+        
+        
+        for(let i = 0; i < valoresDeX.length; i++){
+            retaY.push(A + B*valoresDeX[i]);
+        }
+
+        
+
+        var reta = {
+            x: valoresDeX,
+            y: retaY,
+            mode: 'lines'
+        }
+
+        var plots = {
+            x: valoresDeX,
+            y: valoresDeY,
+            mode: 'markers',
+            type: 'scatter'
+        }
+
+        var layout = {
+            yaxis: { 
+                range: [0, Math.max(valoresDeY)]
+            },
+            xaxis: { 
+                range: [0, Math.max(valoresDeX)]
+            } 
+        }
+
+        var data = [reta, plots];
+
+        Plotly.newPlot("grafico", data, layout);
+
+        console.log(desvioPadrao(valoresDeY), "AQUI 2");
+
+        txt = "x̄ = " + mediaEntreValores(valoresDeX) + "\n" + "ȳ = " + mediaEntreValores(valoresDeY) + "\n" + 
+        "σx = " + desvioPadrao(valoresDeX) + "\n" + "σy = " + desvioPadrao(valoresDeY) + "\n" + "A = " + A + "\n" + "B = " + B + "R = " + R;  
+
+        document.getElementById("dados").innerHTML = txt;
+
+    }
+
+}
+</script>
+
+</body>
+
+</html>

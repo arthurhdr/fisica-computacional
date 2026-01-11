@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Raizes de funções</title>
+	<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+</head>
+
+<style>
+    body{
+    background: rgb(72, 162, 241);
+    font-family:sans-serif;
+}
+    header{
+        color:black;
+        text-align:center;
+}
+    section{
+        background: white;
+        border-radius:20px;
+        padding:15px;
+        width:1000px;
+        margin:auto;
+        text-align:center;
+        box-shadow: 5px 5px 10px rgb(50,50,50);
+}
+    footer{
+        font-style:normal;
+        text-align:center;
+}
+
+</style>
+
+	
+<header>
+<h1>Raizes de funções</h1>
+</header>
+
+<body>
+
+<section>
+
+	<h2>Exercício 1</h2>
+		
+	<br>
+    <p>Escolha o valor de a:</p>
+    <input type="number"  id="a"><br>
+    <p>Escolha o valor de b:</p>
+    <input type="number" id="b"><br>
+    <p>Escolha o valor do precisão:</p>
+    <input type="number" id="precisao"><br>
+    <br>
+	<input type="button" value="Calcular" onClick="calcularUm()">
+	<br>
+	<p>Ponto de interseção aproximado:</p>
+	<input type="number" id="raiz"><br>
+	<p>Número de iterações:</p>
+	<input type="text" id="iteracoes">
+  
+</section>
+<br>
+
+<section>
+
+	<h2>Exercício 2</h2>
+
+	<br>
+    <p>Escolha o valor do precisão:</p>
+    <input type="number" id="precisao2"><br>
+    <br>
+	<input type="button" value="Calcular" onClick="Calcular2()">
+	<br>
+	<p>Ponto de interseção aproximado:</p>
+	<input type="number" id="raiz2"><br>
+	<p>Número de iterações:</p>
+	<input type="text" id="iteracoes2">
+
+
+
+</section>
+<br>
+<section>
+	<h2>Exercício 3</h2>
+
+	<p>Escolha o seu intervalo de energia E(eV):</p>
+	<input type="radio" name="bolinha" id="int1" checked>
+	<label for="int1">(0.0, 0.5)</label>
+	<input type="radio" name="bolinha" id="int1">
+	<label for="int2">(0.5, 1.5)</label>
+	<input type="radio" name="bolinha" id="int3">
+	<label for="int3">(1.5, 2.5)</label>
+	<input type="radio" name="bolinha" id="int4">
+	<label for="int4">(3.0, 4.0)</label>
+</br>
+<br>
+<div id="nivel"></div>
+
+	<br><input type="button" value="Encontrar nível de energia permitido" onclick="Calcular3()">
+</br>
+<br>
+<p>Valor da Energia encontrada:
+	<input type="text" id="saida"></p>
+</br>
+</section>
+
+<script>
+function funcaoUm(x){
+	return x**2-Math.E**(-x);
+	}
+
+function calcularUm(){
+
+    let a = parseFloat(document.getElementById("a").value);
+    let b = parseFloat(document.getElementById("b").value);
+	if (a>0.7){
+		window.alert('Escolha um a menor que 0.7');
+	}
+	else if (b<0.8){
+		window.alert('Escolha um b maior que 0.8');
+	}
+	else{
+    	let precisao = Math.abs(parseFloat(document.getElementById("precisao").value))
+	if (precisao==0){
+		precisao=0.00000000000000001;
+	}
+
+	
+
+    var c = (a+b)/2
+	var fa = funcaoUm(a);
+	var fb = funcaoUm(b);
+	var fc = funcaoUm(c);
+	
+	let contador = 0;
+	
+	while (Math.abs(fc)>precisao){
+		
+
+    	if (fa*fc<0){
+			b=c;
+			fb=fc;
+    	}
+		if (fa*fc>0){
+			a=c;
+			fa=fc;
+    	}
+		var c = (a+b)/2;
+		var fc = funcaoUm(c);
+		contador++;
+	}
+
+document.getElementById("raiz").value=c
+
+if (precisao==0.00000000000000001){
+	document.getElementById("iteracoes").value='infinitos';
+	}
+else{
+	document.getElementById("iteracoes").value=contador;
+}
+
+}
+}
+
+function funcaopar(x){
+	let n0 = 1.532*10**6;
+	let n1 = 2.123*10**6;
+	let v = 0.393*10**6;
+	return n1-((n0)*Math.E**(x)+(v/x)*((Math.E**x)-1));
+}
+
+function Calcular2(){
+	let a = 0.1;
+	let b = 2;
+	let precisao = Math.abs(parseFloat(document.getElementById("precisao2").value))
+	if (precisao==0){
+		precisao=0.00000000000000001;
+	}
+
+
+	var c = (a+b)/2
+	var fa = funcaopar(a);
+	var fb = funcaopar(b);
+	var fc = funcaopar(c);
+
+	let contador = 0;
+
+	while (Math.abs(fc)>precisao){
+		if (fa*fc<0){
+		b=c;
+		fb=fc;
+	}
+	if (fa*fc>0){
+		a=c;
+		fa=fc;
+	}
+	var c = (a+b)/2;
+	var fc = funcaopar(c);
+	contador++;
+}
+
+document.getElementById("raiz2").value=c
+if (precisao==0.00000000000000001){
+	document.getElementById("iteracoes2").value='infinitos';
+	}
+else{
+	document.getElementById("iteracoes2").value=contador;
+}
+
+}
+function funcaopar(en){
+	let m = 9.11*10**(-31);
+	let a0 = (10**(-9))/2;
+	let v0 = 6.4 * 10 **(-19);
+	let h = 1.054*10**(-34);
+	return -1/(Math.tan((a0/h)*Math.sqrt(2*en*m)))-Math.sqrt((v0-en)/en);
+
+}
+
+function funcaoimpar(en){
+	let m = 9.11*10**(-31);
+	let a0 = (10**(-9))/2;
+	let v0 = 6.4 * 10 **(-19);
+	let h = 1.054*10**(-34);
+	return Math.tan((a0/h)*Math.sqrt(2*en*m))-Math.sqrt((v0-en)/en);
+
+}
+
+
+function Calcular3(){
+	let a;
+	let b;
+	let precisao = 0.0000001;
+	let txtq3;
+
+	let int = document.getElementsByName('bolinha')
+	if (int[0].checked){
+		txtq3 = 1;
+    	a=0.0000001*(1.602*10**(-19));
+		b=0.5*(1.602*10**(-19));
+		var c = (a+b)/2;
+		
+		var fa = funcaoimpar(a);
+		var fb = funcaoimpar(b);
+		var fc = funcaoimpar(c);
+		let contador = 0;
+		
+		while (Math.abs(fc)>precisao){
+			if (fa*fc<0){
+				b=c;
+				fb=fc;
+			}
+			if (fa*fc>0){
+				a=c;
+				fa=fc;
+			}
+			var c = (a+b)/2;
+			var fc = funcaoimpar(c);
+			contador++;
+		}
+		}
+	if (int[1].checked){
+		txtq3 = 2;
+		a=0.5*(1.602*10**(-19));
+		b=1.5*(1.602*10**(-19));
+		var c = (a+b)/2;
+		var fa = funcaopar(a);
+		var fb = funcaopar(b);
+		var fc = funcaopar(c);
+
+		let contador = 0;
+
+		while (Math.abs(fc)>precisao){		
+			if (fa*fc<0){
+				b=c;
+				fb=fc;
+			}
+			if (fa*fc>0){
+				a=c;
+				fa=fc;
+			}
+			var c = (a+b)/2;
+			var fc = funcaopar(c);
+			contador++;
+		}
+			
+		}
+	
+	if (int[2].checked){
+		txtq3 = 3;
+		a=1.5*(1.602*10**(-19));
+		b=2.5*(1.602*10**(-19));
+		var c = (a+b)/2;
+		var fa = funcaoimpar(a);
+		var fb = funcaoimpar(b);
+		var fc = funcaoimpar(c);
+
+		let contador = 0;
+
+		while (Math.abs(fc)>precisao){
+
+		
+			if (fa*fc<0){
+				b=c;
+				fb=fc;
+			}
+			if (fa*fc>0){
+				a=c;
+				fa=fc;
+			}
+			var c = (a+b)/2;
+			var fc = funcaoimpar(c);
+			contador++;
+		}
+
+
+		}
+
+	if(int[3].checked){
+		txtq3 = 4;
+		a=3.0*(1.602*10**(-19));
+		b=4.0*(1.602*10**(-19));
+		var c = (a+b)/2;
+		var fa = funcaopar(a);
+		var fb = funcaopar(b);
+		var fc = funcaopar(c);
+
+		let contador = 0;
+
+		while (Math.abs(fc)>precisao){
+			if (fa*fc<0){
+				b=c;
+				fb=fc;
+			}
+			if (fa*fc>0){
+				a=c;
+				fa=fc;
+			}
+			var c = (a+b)/2;
+			var fc = funcaopar(c);
+			contador++;
+		}
+		}
+	document.getElementById("saida").value=(`${(c/(1.602*10**-19)).toFixed(3)}` +' J');
+	document.getElementById("nivel").innerHTML = (`O nível de energia escolhido é n = ${txtq3}`);
+}
+</script>
+</body>
+<br>
+</html>
